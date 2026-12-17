@@ -468,7 +468,7 @@
         <div class="entry-card" onclick="openSection('meals')">
           <span class="emoji">🍲</span>
           <h2>Yemek Yapacağım</h2>
-          <p>30 çeşit yemek! Üzerine tıklayıp malzemelerini, adım adım tarifini ve BİM/Migros maliyetini gör.</p>
+          <p id="entryMealsDesc">49 çeşit yemek, çorba, kahvaltılık ve tatlı! Üzerine tıklayıp malzemelerini, adım adım tarifini ve maliyetini gör.</p>
         </div>
         <div class="entry-card" onclick="openSection('catalog')">
           <span class="emoji">🛒</span>
@@ -478,7 +478,7 @@
       </div>
     </div>
 
-    <!-- 2. YEMEK BÖLÜMÜ (30 ÇEŞİT) -->
+    <!-- 2. YEMEK BÖLÜMÜ (49 ÇEŞİT) -->
     <div id="mealsScreen" class="hidden">
       <div class="topbar">
         <button class="btn btn-ghost" onclick="openSection('entry')">← Giriş Ekranı</button>
@@ -491,7 +491,7 @@
       <div id="rouletteResult" class="roulette-box hidden"></div>
 
       <div class="controls">
-        <input type="text" id="mealSearch" placeholder="Yemek veya malzeme ara... (örn: tavuk, makarna)" oninput="renderMeals()" />
+        <input type="text" id="mealSearch" placeholder="Yemek, çorba, tatlı veya malzeme ara..." oninput="renderMeals()" />
       </div>
       <div class="chips" id="mealChips"></div>
       <div class="grid" id="mealsGrid"></div>
@@ -501,7 +501,7 @@
     <div id="catalogScreen" class="hidden">
       <div class="topbar">
         <button class="btn btn-ghost" onclick="openSection('entry')">← Giriş Ekranı</button>
-        <button class="btn btn-primary" onclick="openSection('meals')">🍲 30 Yemek Menüsü</button>
+        <button class="btn btn-primary" onclick="openSection('meals')">🍲 Yemek Menüsü</button>
       </div>
 
       <div class="controls">
@@ -546,35 +546,12 @@
     let activeProdCat = "Tümü";
 
     const MEALS = [
+      /* === TAVUK === */
       {
         ad: "Tavuk Sote", kat: "Tavuk", items: ["tavuk_gogus", "domates", "biber", "sogan", "siviyag"],
         note: "500g göğüs, biber, domates, soğan",
         malzemeler: ["500g tavuk göğsü (kuşbaşı doğranmış)", "1 adet kuru soğan", "2 adet yeşil biber", "2 adet domates", "2-3 yemek kaşığı sıvı yağ", "Tuz, karabiber, pul biber, kekik"],
         tarif: ["Tavukları kızgın tavada yağ ile suyunu salıp çekene kadar yüksek ateşte sotele.", "Doğranmış soğan ve biberleri ekleyip 4-5 dakika yumuşayana kadar kavur.", "Küp doğranmış domatesleri ve baharatları ekle, kapağı kapatıp kısık ateşte 10 dakika pişir."]
-      },
-      {
-        ad: "Kremalı Makarna & Tavuk", kat: "Makarna", items: ["makarna", "tavuk_gogus", "sut", "tereyagi"],
-        note: "Tavuklu, süt soslu doyurucu makarna",
-        malzemeler: ["Yarım paket makarna", "300g tavuk göğsü", "1.5 su bardağı süt", "1 yemek kaşığı tereyağı", "1 tatlı kaşığı un", "Tuz, karabiber"],
-        tarif: ["Makarnayı tuzlu suda haşlayıp süz.", "Tavukları tereyağında kızart, ardından unu ekleyip 1 dakika kokusu çıkana kadar kavur.", "Sütü yavaşça ekleyip koyulaşana kadar karıştır, tuz ve karabiber at.", "Haşlanan makarnayı sosla buluşturup 2 dakika harmanla."]
-      },
-      {
-        ad: "Salçalı Makarna", kat: "Pratik", items: ["makarna", "salca", "siviyag"],
-        note: "Öğrenci klasiği, 15 dk",
-        malzemeler: ["Yarım paket makarna", "1.5 yemek kaşığı domates salçası", "3 yemek kaşığı sıvı yağ", "1 çay bardağı makarna haşlama suyu", "Tuz, nane veya pul biber"],
-        tarif: ["Makarnayı tuzlu kaynar suda yumuşayana kadar haşla, suyundan 1 çay bardağı ayırıp süz.", "Tencereye sıvı yağ ve salçayı alıp kokusu çıkana kadar kavur.", "Ayırdığın suyu ve baharatları ekleyip sos kıvamına getir.", "Makarnayı ekleyip iyice karıştır."]
-      },
-      {
-        ad: "Ton Balıklı Makarna", kat: "Pratik", items: ["makarna", "ton_baligi", "siviyag"],
-        note: "Yüksek protein, pişirme derdi az",
-        malzemeler: ["Yarım paket makarna", "1 kutu ton balığı (160g)", "1 yemek kaşığı sıvı yağ", "Tuz, karabiber (isteğe bağlı limon/mısır)"],
-        tarif: ["Makarnayı tuzlu suda haşlayıp süz.", "Ton balığının yağını hafif süzüp makarnanın üzerine ekle.", "Karabiber ve birkaç damla limon sıkarak karıştırıp servis et."]
-      },
-      {
-        ad: "Kıymalı Makarna", kat: "Makarna", items: ["makarna", "kiyma", "salca", "sogan"],
-        note: "Ev yapımı bolonez tadında",
-        malzemeler: ["Yarım paket makarna", "200g dana kıyma", "1 adet küçük soğan", "1 yemek kaşığı salça", "2 yemek kaşığı sıvı yağ", "Tuz, karabiber, kimyon"],
-        tarif: ["Soğanı ince doğrayıp yağda pembeleştir.", "Kıymayı ekleyip suyunu çekene kadar kavur.", "Salça ve baharatları ekleyip yarım çay bardağı su ile 5 dakika pişir.", "Haşlanmış makarna ile karıştırarak servis et."]
       },
       {
         ad: "Fırında Tavuk & Patates", kat: "Tavuk", items: ["tavuk_but", "patates", "siviyag", "salca"],
@@ -588,6 +565,78 @@
         malzemeler: ["1 su bardağı baldo pirinç", "1.5 su bardağı sıcak su (veya tavuk suyu)", "1 yemek kaşığı tereyağı", "250g haşlanmış tavuk göğsü", "Tuz, karabiber"],
         tarif: ["Tavuğu tuzlu suda haşlayıp didikle, suyunu pilav için ayır.", "Yıkanıp süzülmüş pirinci tereyağında 3-4 dakika kavur.", "Sıcak tavuk suyunu ve tuzu ekleyip kısık ateşte suyunu çekene kadar pişir.", "10 dakika demlendirip didiklenmiş tavukla servis et."]
       },
+
+      /* === MAKARNA === */
+      {
+        ad: "Kremalı Makarna & Tavuk", kat: "Makarna", items: ["makarna", "tavuk_gogus", "sut", "tereyagi"],
+        note: "Tavuklu, süt soslu doyurucu makarna",
+        malzemeler: ["Yarım paket makarna", "300g tavuk göğsü", "1.5 su bardağı süt", "1 yemek kaşığı tereyağı", "1 tatlı kaşığı un", "Tuz, karabiber"],
+        tarif: ["Makarnayı tuzlu suda haşlayıp süz.", "Tavukları tereyağında kızart, ardından unu ekleyip 1 dakika kokusu çıkana kadar kavur.", "Sütü yavaşça ekleyip koyulaşana kadar karıştır, tuz ve karabiber at.", "Haşlanan makarnayı sosla buluşturup 2 dakika harmanla."]
+      },
+      {
+        ad: "Kıymalı Makarna", kat: "Makarna", items: ["makarna", "kiyma", "salca", "sogan"],
+        note: "Ev yapımı bolonez tadında",
+        malzemeler: ["Yarım paket makarna", "200g dana kıyma", "1 adet küçük soğan", "1 yemek kaşığı salça", "2 yemek kaşığı sıvı yağ", "Tuz, karabiber, kimyon"],
+        tarif: ["Soğanı ince doğrayıp yağda pembeleştir.", "Kıymayı ekleyip suyunu çekene kadar kavur.", "Salça ve baharatları ekleyip yarım çay bardağı su ile 5 dakika pişir.", "Haşlanmış makarna ile karıştırarak servis et."]
+      },
+      {
+        ad: "Fırın Makarna", kat: "Makarna", items: ["makarna", "sut", "kasar", "tereyagi"],
+        note: "Beşamel soslu, üstü kızarmış",
+        malzemeler: ["Yarım paket makarna", "2 su bardağı süt", "1.5 yemek kaşığı un", "1 yemek kaşığı tereyağı", "1 kase rendelenmiş kaşar", "Tuz, karabiber"],
+        tarif: ["Tereyağında unu kavur, sütü yavaşça ekleyip beşamel sos yap.", "Haşlanmış makarnayı sosla karıştırıp borcama dök.", "Üzerine kaşar peyniri serpip 190°C fırında üzeri kızarana kadar pişir."]
+      },
+
+      /* === PRATİK === */
+      {
+        ad: "Salçalı Makarna", kat: "Pratik", items: ["makarna", "salca", "siviyag"],
+        note: "Öğrenci klasiği, 15 dk",
+        malzemeler: ["Yarım paket makarna", "1.5 yemek kaşığı domates salçası", "3 yemek kaşığı sıvı yağ", "1 çay bardağı makarna haşlama suyu", "Tuz, nane veya pul biber"],
+        tarif: ["Makarnayı tuzlu kaynar suda yumuşayana kadar haşla, suyundan 1 çay bardağı ayırıp süz.", "Tencereye sıvı yağ ve salçayı alıp kokusu çıkana kadar kavur.", "Ayırdığın suyu ve baharatları ekleyip sos kıvamına getir.", "Makarnayı ekleyip iyice karıştır."]
+      },
+      {
+        ad: "Ton Balıklı Makarna", kat: "Pratik", items: ["makarna", "ton_baligi", "siviyag"],
+        note: "Yüksek protein, pişirme derdi az",
+        malzemeler: ["Yarım paket makarna", "1 kutu ton balığı (160g)", "1 yemek kaşığı sıvı yağ", "Tuz, karabiber (isteğe bağlı limon/mısır)"],
+        tarif: ["Makarnayı tuzlu suda haşlayıp süz.", "Ton balığının yağını hafif süzüp makarnanın üzerine ekle.", "Karabiber ve birkaç damla limon sıkarak karıştırıp servis et."]
+      },
+      {
+        ad: "Kıymalı Yumurta", kat: "Pratik", items: ["kiyma", "yumurta", "biber", "tereyagi"],
+        note: "10 dakikada protein deposu",
+        malzemeler: ["150g kıyma", "2-3 adet yumurta", "1 adet yeşil biber", "1 yemek kaşığı tereyağı", "Tuz, pul biber, karabiber"],
+        tarif: ["Tereyağında biberi ve kıymayı suyunu çekene kadar kavur.", "Baharatları ekle, yumurtaları üzerine kır.", "İster bütün ister karıştırarak dilediğin kıvamda pişir."]
+      },
+      {
+        ad: "Patates Kızartması & Yoğurt", kat: "Pratik", items: ["patates", "siviyag", "yogurt"],
+        note: "Sarımsaklı yoğurt ile harika",
+        malzemeler: ["2-3 adet patates", "Kızartmak için sıvı yağ", "3 yemek kaşığı yoğurt", "Tuz, pul biber, isteğe bağlı 1 diş sarımsak"],
+        tarif: ["Patatesleri ince çubuk şeklinde doğrayıp kurulayıp kızgın yağda altın sarısı olana kadar kızart.", "Yoğurdu tuz (ve istersen ezilmiş sarımsak) ile çırp.", "Sıcak patateslerin üzerine veya yanına yoğurt ve pul biberle servis et."]
+      },
+      {
+        ad: "Patates Salatası", kat: "Pratik", items: ["patates", "sogan", "yumurta", "siviyag"],
+        note: "Limonlu, doyurucu soğuk öğün",
+        malzemeler: ["3 adet haşlanmış patates", "2 adet haşlanmış yumurta", "1 adet küçük soğan", "2 yemek kaşığı sıvı yağ", "Tuz, sumak/pul biber, limon suyu"],
+        tarif: ["Haşlanmış patates ve yumurtaları küp küp doğra.", "İnce doğranmış soğan, sıvı yağ, limon ve baharatları ekleyip ezmeden harmanla."]
+      },
+      {
+        ad: "Yoğurtlu Makarna", kat: "Pratik", items: ["makarna", "yogurt", "tereyagi"],
+        note: "Üzerine kırmızı biberli tereyağı",
+        malzemeler: ["Yarım paket makarna", "4-5 yemek kaşığı yoğurt", "1 yemek kaşığı tereyağı", "Tuz, pul biber (isteğe bağlı sarımsak)"],
+        tarif: ["Makarnayı haşlayıp süz, biraz ılımasını bekle.", "Çırpılmış yoğurtla karıştır.", "Üzerine tereyağında kızdırdığın pul biberi gezdirip servis et."]
+      },
+      {
+        ad: "Ton Balıklı Salata / Bowl", kat: "Pratik", items: ["ton_baligi", "domates", "biber", "sogan"],
+        note: "Fit ve uğraştırmayan akşam yemeği",
+        malzemeler: ["1 kutu ton balığı", "2 adet domates", "1 adet yeşil biber", "Yarım küçük soğan", "Limon suyu, tuz, zeytinyağı/sıvı yağ"],
+        tarif: ["Domates, biber ve soğanı doğrayıp geniş bir kaseye al.", "Süzülmüş ton balığını ekle.", "Tuz, limon ve az yağ gezdirip hemen tüket."]
+      },
+      {
+        ad: "Patates Köftesi", kat: "Pratik", items: ["patates", "yumurta", "kasar", "un"],
+        note: "Dışı çıtır, içi yumuşak",
+        malzemeler: ["3 adet haşlanmış patates", "1 adet yumurta", "Yarım çay bardağı rendelenmiş kaşar", "2 yemek kaşığı un", "Tuz, karabiber, pul biber"],
+        tarif: ["Haşlanmış patatesleri ezip diğer tüm malzemelerle yoğur.", "Küçük köfte şekilleri ver.", "Az yağlı tavada her iki yüzü kızarana kadar pişir."]
+      },
+
+      /* === EV YEMEĞİ === */
       {
         ad: "Nohutlu Pilav", kat: "Ev Yemeği", items: ["nohut", "pirinc", "tereyagi"],
         note: "Yanına ayranla efsane gider",
@@ -601,17 +650,13 @@
         tarif: ["Islatılmış fasulyeleri yumuşamaya başlayana kadar haşlayıp süz.", "Tencerede soğanı yağda kavur, salçayı ve baharatları ekle.", "Fasulyeleri ve üzerini geçecek kadar sıcak suyu koyup kısık ateşte lokum gibi olana kadar pişir."]
       },
       {
-        ad: "Mercimek Çorbası", kat: "Ev Yemeği", items: ["mercimek", "patates", "sogan", "tereyagi"],
-        note: "Süzme veya klasik sıcak çorba",
-        malzemeler: ["1 su bardağı kırmızı mercimek", "1 adet küçük patates", "1 adet küçük soğan", "1 yemek kaşığı tereyağı", "5-6 su bardağı su", "Tuz, kimyon, nane"],
-        tarif: ["Doğranmış soğan ve patatesi tereyağında hafif çevir.", "Yıkanmış mercimeği ve suyu ekleyip sebzeler yumuşayana kadar kaynat.", "Blenderdan geçirip pürüzsüz yap, tuz ve kimyon ekle. Üzerine naneli yağ gezdirebilirsin."]
-      },
-      {
         ad: "Bulgur Pilavı", kat: "Ev Yemeği", items: ["bulgur", "domates", "biber", "salca"],
         note: "Salçalı meyhane usulü bulgur",
         malzemeler: ["1 su bardağı pilavlık bulgur", "1 adet domates", "2 adet yeşil biber", "1 yemek kaşığı salça", "2 yemek kaşığı sıvı yağ", "2 su bardağı sıcak su, tuz"],
         tarif: ["Doğranmış biberleri yağda sotele, salçayı ekleyip kavur.", "Rende veya küp doğranmış domatesleri ekleyip 2 dakika pişir.", "Bulguru ekleyip karıştır, sıcak su ve tuz ilave edip suyunu çekene kadar pişir."]
       },
+
+      /* === ET === */
       {
         ad: "Patates Oturtma (Kıymalı)", kat: "Et", items: ["kiyma", "patates", "salca", "sogan"],
         note: "Tencerede pratik sulu yemek",
@@ -624,12 +669,70 @@
         malzemeler: ["300g dana kıyma", "1 adet rendelenmiş soğan", "1 adet yumurta", "2-3 yemek kaşığı bayat ekmek içi/galeta", "2 adet patates", "Tuz, kimyon, karabiber"],
         tarif: ["Kıyma, soğan, yumurta, ekmek içi ve baharatları 5 dakika iyice yoğurup şekil ver.", "Patatesleri dilimleyip kızgın yağda kızart.", "Köfteleri az yağlı tavada önlü arkalı kızartıp sıcak servis et."]
       },
+
+      /* === ÇORBA (10 ÇEŞİT) === */
       {
-        ad: "Kıymalı Yumurta", kat: "Pratik", items: ["kiyma", "yumurta", "biber", "tereyagi"],
-        note: "10 dakikada protein deposu",
-        malzemeler: ["150g kıyma", "2-3 adet yumurta", "1 adet yeşil biber", "1 yemek kaşığı tereyağı", "Tuz, pul biber, karabiber"],
-        tarif: ["Tereyağında biberi ve kıymayı suyunu çekene kadar kavur.", "Baharatları ekle, yumurtaları üzerine kır.", "İster bütün ister karıştırarak dilediğin kıvamda pişir."]
+        ad: "Mercimek Çorbası", kat: "Çorba", items: ["mercimek", "patates", "sogan", "tereyagi"],
+        note: "Süzme veya klasik sıcak çorba",
+        malzemeler: ["1 su bardağı kırmızı mercimek", "1 adet küçük patates", "1 adet küçük soğan", "1 yemek kaşığı tereyağı", "5-6 su bardağı su", "Tuz, kimyon, nane"],
+        tarif: ["Doğranmış soğan ve patatesi tereyağında hafif çevir.", "Yıkanmış mercimeği ve suyu ekleyip sebzeler yumuşayana kadar kaynat.", "Blenderdan geçirip pürüzsüz yap, tuz ve kimyon ekle. Üzerine naneli yağ gezdirebilirsin."]
       },
+      {
+        ad: "Yayla Çorbası", kat: "Çorba", items: ["yogurt", "pirinc", "yumurta", "un"],
+        note: "Naneli, ferahlatıcı çorba",
+        malzemeler: ["1 su bardağı yoğurt", "1 yemek kaşığı un", "1 adet yumurta sarısı", "Yarım çay bardağı pirinç", "5 su bardağı su", "1 yemek kaşığı tereyağı, kuru nane, tuz"],
+        tarif: ["Pirinci su ile yumuşayana kadar haşla.", "Yoğurt, un ve yumurta sarısını çırp; çorbanın sıcak suyundan biraz ekleyip ılıtarak tencereye dök.", "Kaynayana kadar sürekli karıştır, altını kapatıp tuz ve tereyağında yakılmış nane ekle."]
+      },
+      {
+        ad: "Tavuk Çorbası", kat: "Çorba", items: ["tavuk_gogus", "un", "yogurt", "yumurta"],
+        note: "Şifa deposu terbiyeli çorba",
+        malzemeler: ["200g haşlanmış didiklenmiş tavuk", "4-5 su bardağı tavuk suyu", "2 yemek kaşığı un", "3 yemek kaşığı yoğurt", "1 yumurta sarısı", "Tuz, karabiber, nane"],
+        tarif: ["Tavuk suyunu kaynat, didiklenmiş tavukları ekle.", "Ayrı kasede un, yoğurt ve yumurta sarısını çırp, sıcak suyla ılıtıp tencereye yavaşça ekle.", "Koyulaşana kadar karıştırarak pişir, tuz ve karabiberle servis et."]
+      },
+      {
+        ad: "Ezogelin Çorbası", kat: "Çorba", items: ["mercimek", "bulgur", "pirinc", "salca", "sogan", "tereyagi"],
+        note: "Salçalı, bulgurlu, bol naneli klasik",
+        malzemeler: ["1 su bardağı kırmızı mercimek", "2 yemek kaşığı pilavlık bulgur", "2 yemek kaşığı pirinç", "1 adet kuru soğan", "1 yemek kaşığı salça", "1 yemek kaşığı tereyağı", "6 su bardağı sıcak su, tuz, nane, pul biber"],
+        tarif: ["İnce doğranmış soğanı tereyağında kavur, salçayı ekleyip kokusu çıkana kadar çevir.", "Yıkanmış mercimek, bulgur ve pirinci ekleyip sıcak suyu dök.", "Bakliyatlar iyice yumuşayana kadar kısık ateşte pişir, baharatları ekleyip servis et."]
+      },
+      {
+        ad: "Domates Çorbası (Kaşarlı)", kat: "Çorba", items: ["domates", "salca", "un", "sut", "kasar", "tereyagi"],
+        note: "Üzeri rendelenmiş kaşar peynirli",
+        malzemeler: ["4 adet olgun domates", "1 yemek kaşığı domates salçası", "1 yemek kaşığı tereyağı", "2 yemek kaşığı un", "Yarım su bardağı süt", "4 su bardağı sıcak su", "Rendelenmiş kaşar peyniri, tuz"],
+        tarif: ["Tereyağında unu hafif kavur, rendelenmiş domates ve salçayı ekleyip 3 dakika çevir.", "Sıcak suyu yavaşça ekleyerek kaynat, blenderdan geçir.", "Sütü ve tuzu ilave edip 2 dakika daha pişir, servis ederken üzerine kaşar serp."]
+      },
+      {
+        ad: "Nohutlu Yoğurt Çorbası", kat: "Çorba", items: ["nohut", "yogurt", "un", "yumurta", "tereyagi"],
+        note: "Tok tutan proteinli Anadolu çorbası",
+        malzemeler: ["1 su bardağı haşlanmış nohut", "1 su bardağı yoğurt", "1.5 yemek kaşığı un", "1 adet yumurta sarısı", "5 su bardağı su", "1 yemek kaşığı tereyağı, kuru nane, tuz"],
+        tarif: ["Yoğurt, un ve yumurta sarısını tencerede su ile pürüzsüz olana kadar çırp.", "Orta ateşte sürekli karıştırarak kaynat.", "Haşlanmış nohutları ekleyip 5 dakika daha pişir; üzerine tereyağında yakılmış nane gezdir."]
+      },
+      {
+        ad: "Kremamsı Patates Çorbası", kat: "Çorba", items: ["patates", "sogan", "sut", "tereyagi", "un"],
+        note: "Sütlü, yumuşacık kış çorbası",
+        malzemeler: ["3 adet orta boy patates", "1 adet küçük soğan", "1 yemek kaşığı tereyağı", "1 yemek kaşığı un", "1 su bardağı süt", "4 su bardağı sıcak su", "Tuz, karabiber"],
+        tarif: ["Doğranmış soğan ve patatesleri tereyağında 3-4 dakika kavur, unu ekleyip karıştır.", "Sıcak suyu ekleyip patatesler yumuşayana kadar pişir.", "Blenderdan geçirip sütü, tuzu ve karabiberi ekle, bir taşım kaynatıp servis et."]
+      },
+      {
+        ad: "Bulgur Çorbası (Salçalı)", kat: "Çorba", items: ["bulgur", "salca", "sogan", "domates", "siviyag"],
+        note: "Ekşili/pul biberli pratik tencere çorbası",
+        malzemeler: ["1 çay bardağı pilavlık bulgur", "1 yemek kaşığı salça", "1 adet küçük soğan", "1 adet rendelenmiş domates", "2 yemek kaşığı sıvı yağ", "5 su bardağı sıcak su, tuz, nane, pul biber"],
+        tarif: ["İnce doğranmış soğanı yağda pembeleştir, salça ve domatesi ekleyip kavur.", "Sıcak suyu ve yıkanmış bulguru ilave et.", "Bulgur yumuşayıp kıvam alana kadar 15 dakika pişir, nane ve pul biberle sıcak servis et."]
+      },
+      {
+        ad: "Domatesli Pirinç Çorbası", kat: "Çorba", items: ["domates", "pirinc", "salca", "tereyagi"],
+        note: "Hafif ve anne usulü nostaljik çorba",
+        malzemeler: ["Yarım çay bardağı pirinç", "2 adet rendelenmiş domates", "1 yemek kaşığı salça", "1 yemek kaşığı tereyağı", "5 su bardağı sıcak su", "Tuz, kuru nane, karabiber"],
+        tarif: ["Tereyağında salça ve rendelenmiş domatesi kokusu çıkana kadar kavur.", "Sıcak suyu ekleyip kaynat, yıkanmış pirinci ilave et.", "Pirinçler yumuşayana kadar kısık ateşte pişirip nane ve karabiber serp."]
+      },
+      {
+        ad: "Kıymalı Patates Çorbası", kat: "Çorba", items: ["kiyma", "patates", "sogan", "salca", "tereyagi"],
+        note: "Ana yemek gibi doyurucu çorba",
+        malzemeler: ["150g dana kıyma", "2 adet küçük patates", "1 adet küçük soğan", "1 yemek kaşığı salça", "1 yemek kaşığı tereyağı", "5 su bardağı sıcak su, tuz, pul biber"],
+        tarif: ["Doğranmış soğan ve kıymayı tereyağında suyunu çekene kadar kavur.", "Salçayı ve minik küp doğranmış patatesleri ekleyip 2 dakika çevir.", "Sıcak suyu ve baharatları ekleyip patatesler lokum gibi olana kadar pişir."]
+      },
+
+      /* === KAHVALTILIK (10 ÇEŞİT) === */
       {
         ad: "Menemen", kat: "Kahvaltılık", items: ["yumurta", "domates", "biber", "tereyagi"],
         note: "Soğanlı ya da soğansız klasik",
@@ -655,59 +758,43 @@
         tarif: ["Yumurtaları bir kasede çırp, ezilmiş peyniri ekleyip karıştır.", "Tereyağını tavada eritip karışımı dök.", "Kısık ateşte altı kızarınca ikiye katlayıp 1 dakika daha pişir."]
       },
       {
-        ad: "Patates Kızartması & Yoğurt", kat: "Pratik", items: ["patates", "siviyag", "yogurt"],
-        note: "Sarımsaklı yoğurt ile harika",
-        malzemeler: ["2-3 adet patates", "Kızartmak için sıvı yağ", "3 yemek kaşığı yoğurt", "Tuz, pul biber, isteğe bağlı 1 diş sarımsak"],
-        tarif: ["Patatesleri ince çubuk şeklinde doğrayıp kurulayıp kızgın yağda altın sarısı olana kadar kızart.", "Yoğurdu tuz (ve istersen ezilmiş sarımsak) ile çırp.", "Sıcak patateslerin üzerine veya yanına yoğurt ve pul biberle servis et."]
-      },
-      {
-        ad: "Patates Salatası", kat: "Pratik", items: ["patates", "sogan", "yumurta", "siviyag"],
-        note: "Limonlu, doyurucu soğuk öğün",
-        malzemeler: ["3 adet haşlanmış patates", "2 adet haşlanmış yumurta", "1 adet küçük soğan", "2 yemek kaşığı sıvı yağ", "Tuz, sumak/pul biber, limon suyu"],
-        tarif: ["Haşlanmış patates ve yumurtaları küp küp doğra.", "İnce doğranmış soğan, sıvı yağ, limon ve baharatları ekleyip ezmeden harmanla."]
-      },
-      {
-        ad: "Yayla Çorbası", kat: "Ev Yemeği", items: ["yogurt", "pirinc", "yumurta", "un"],
-        note: "Naneli, ferahlatıcı çorba",
-        malzemeler: ["1 su bardağı yoğurt", "1 yemek kaşığı un", "1 adet yumurta sarısı", "Yarım çay bardağı pirinç", "5 su bardağı su", "1 yemek kaşığı tereyağı, kuru nane, tuz"],
-        tarif: ["Pirinci su ile yumuşayana kadar haşla.", "Yoğurt, un ve yumurta sarısını çırp; çorbanın sıcak suyundan biraz ekleyip ılıtarak tencereye dök.", "Kaynayana kadar sürekli karıştır, altını kapatıp tuz ve tereyağında yakılmış nane ekle."]
-      },
-      {
-        ad: "Yoğurtlu Makarna", kat: "Pratik", items: ["makarna", "yogurt", "tereyagi"],
-        note: "Üzerine kırmızı biberli tereyağı",
-        malzemeler: ["Yarım paket makarna", "4-5 yemek kaşığı yoğurt", "1 yemek kaşığı tereyağı", "Tuz, pul biber (isteğe bağlı sarımsak)"],
-        tarif: ["Makarnayı haşlayıp süz, biraz ılımasını bekle.", "Çırpılmış yoğurtla karıştır.", "Üzerine tereyağında kızdırdığın pul biberi gezdirip servis et."]
-      },
-      {
-        ad: "Fırın Makarna", kat: "Makarna", items: ["makarna", "sut", "kasar", "tereyagi"],
-        note: "Beşamel soslu, üstü kızarmış",
-        malzemeler: ["Yarım paket makarna", "2 su bardağı süt", "1.5 yemek kaşığı un", "1 yemek kaşığı tereyağı", "1 kase rendelenmiş kaşar", "Tuz, karabiber"],
-        tarif: ["Tereyağında unu kavur, sütü yavaşça ekleyip beşamel sos yap.", "Haşlanmış makarnayı sosla karıştırıp borcama dök.", "Üzerine kaşar peyniri serpip 190°C fırında üzeri kızarana kadar pişir."]
-      },
-      {
-        ad: "Ton Balıklı Salata / Bowl", kat: "Pratik", items: ["ton_baligi", "domates", "biber", "sogan"],
-        note: "Fit ve uğraştırmayan akşam yemeği",
-        malzemeler: ["1 kutu ton balığı", "2 adet domates", "1 adet yeşil biber", "Yarım küçük soğan", "Limon suyu, tuz, zeytinyağı/sıvı yağ"],
-        tarif: ["Domates, biber ve soğanı doğrayıp geniş bir kaseye al.", "Süzülmüş ton balığını ekle.", "Tuz, limon ve az yağ gezdirip hemen tüket."]
-      },
-      {
         ad: "Peynirli Gözleme (Tavada)", kat: "Kahvaltılık", items: ["un", "beyaz_peynir", "tereyagi"],
         note: "Evde hamur açıp tavada pişir",
         malzemeler: ["2 su bardağı un", "Yarım su bardağı+ biraz ılık su", "1 çay kaşığı tuz", "1 kase beyaz peynir", "Tereyağı (pişince sürmek için)"],
         tarif: ["Un, su ve tuzu yoğurup yumuşak bir hamur yap, bezelere ayır.", "İnce açıp yarısına peynir koy, diğer yarısını kapat.", "Yağsız tavada önlü arkalı pişirip sıcakken tereyağı sür."]
       },
       {
-        ad: "Patates Köftesi", kat: "Pratik", items: ["patates", "yumurta", "kasar", "un"],
-        note: "Dışı çıtır, içi yumuşak",
-        malzemeler: ["3 adet haşlanmış patates", "1 adet yumurta", "Yarım çay bardağı rendelenmiş kaşar", "2 yemek kaşığı un", "Tuz, karabiber, pul biber"],
-        tarif: ["Haşlanmış patatesleri ezip diğer tüm malzemelerle yoğur.", "Küçük köfte şekilleri ver.", "Az yağlı tavada her iki yüzü kızarana kadar pişir."]
+        ad: "Patatesli Yumurta", kat: "Kahvaltılık", items: ["patates", "yumurta", "tereyagi", "siviyag"],
+        note: "Küp patatesli doyurucu tava klasiği",
+        malzemeler: ["2 adet orta boy patates", "2-3 adet yumurta", "2 yemek kaşığı sıvı yağ", "1 tatlı kaşığı tereyağı", "Tuz, pul biber, karabiber"],
+        tarif: ["Patatesleri minik küpler halinde doğra, tavada sıvı yağda altın sarısı olana kadar kızart.", "Tereyağını ve baharatları ekleyip karıştır.", "Yumurtaları patateslerin üzerine kırıp kapağı kapalı pişir."]
       },
       {
-        ad: "Tavuk Çorbası", kat: "Tavuk", items: ["tavuk_gogus", "un", "yogurt", "yumurta"],
-        note: "Şifa deposu terbiyeli çorba",
-        malzemeler: ["200g haşlanmış didiklenmiş tavuk", "4-5 su bardağı tavuk suyu", "2 yemek kaşığı un", "3 yemek kaşığı yoğurt", "1 yumurta sarısı", "Tuz, karabiber, nane"],
-        tarif: ["Tavuk suyunu kaynat, didiklenmiş tavukları ekle.", "Ayrı kasede un, yoğurt ve yumurta sarısını çırp, sıcak suyla ılıtıp tencereye yavaşça ekle.", "Koyulaşana kadar karıştırarak pişir, tuz ve karabiberle servis et."]
+        ad: "Yumurtalı Ekmek", kat: "Kahvaltılık", items: ["yumurta", "sut", "siviyag"],
+        note: "Bayat ekmek değerlendirme klasiği",
+        malzemeler: ["4-5 dilim ekmek", "2 adet yumurta", "Yarım çay bardağı süt", "Kızartmak için sıvı yağ", "1 çimdik tuz"],
+        tarif: ["Yumurta, süt ve tuzu geniş bir kapta iyice çırp.", "Ekmek dilimlerini karışıma hızlıca önlü arkalı batır.", "Kızgın yağda her iki yüzünü altın rengi alana kadar kızart."]
       },
+      {
+        ad: "Kaşarlı Domatesli Omlet", kat: "Kahvaltılık", items: ["yumurta", "kasar", "domates", "biber", "tereyagi"],
+        note: "Peyniri eriyen renkli tava omleti",
+        malzemeler: ["2-3 adet yumurta", "1 adet küçük domates", "1 adet yeşil biber", "Yarım çay bardağı rendelenmiş kaşar", "1 tatlı kaşığı tereyağı, tuz, karabiber"],
+        tarif: ["Doğranmış biber ve domatesi tereyağında 2 dakika sotele.", "Çırpılmış yumurtayı üzerine döküp kısık ateşte pişir.", "Üstü tutmaya başlayınca kaşar serpip kapağını kapat ve peynir eriyince servis et."]
+      },
+      {
+        ad: "Mayasız Pratik Pişi", kat: "Kahvaltılık", items: ["un", "yogurt", "yumurta", "siviyag"],
+        note: "15 dakikada kabaran kahvaltılık hamur",
+        malzemeler: ["2 su bardağı un", "Yarım su bardağı yoğurt", "1 adet yumurta", "1 paket kabartma tozu", "1 çay kaşığı tuz", "Kızartmak için sıvı yağ"],
+        tarif: ["Un, yoğurt, yumurta, kabartma tozu ve tuzu yoğurup yumuşak bir hamur elde et.", "Hamuru merdaneyle yarım cm açıp kare veya yuvarlak kes.", "Kızgın sıvı yağda önlü arkalı kabarıp kızarana kadar pişir."]
+      },
+      {
+        ad: "Patatesli Kaşarlı Tava Böreği", kat: "Kahvaltılık", items: ["patates", "yumurta", "un", "kasar", "siviyag"],
+        note: "Yufkasız, rendeli pratik kahvaltılık",
+        malzemeler: ["2 adet orta boy patates (rendelenmiş)", "2 adet yumurta", "3 yemek kaşığı un", "Yarım çay bardağı rendelenmiş kaşar", "2 yemek kaşığı sıvı yağ, tuz, karabiber"],
+        tarif: ["Rendelenmiş patatesin suyunu sık, yumurta, un, kaşar ve baharatlarla karıştır.", "Hafif yağlanmış tavaya karışımı düzeltip yay.", "Kısık ateşte kapağı kapalı altını kızart, tabakla çevirip diğer yüzünü de pişir."]
+      },
+
+      /* === TATLI (10 ÇEŞİT) === */
       {
         ad: "Sütlaç", kat: "Tatlı", items: ["sut", "pirinc", "seker"],
         note: "Fırında veya tencerede klasik tatlı",
@@ -725,6 +812,48 @@
         note: "Pişir, diz, soğut; en sevilen pratik tatlı",
         malzemeler: ["3 su bardağı süt", "Yarım su bardağı şeker", "2 yemek kaşığı un", "1 paket sütlü/bitter çikolata (60g)", "1 paket petibör/kremalı bisküvi"],
         tarif: ["Süt, şeker ve unu tencerede koyulaşana kadar karıştırarak pişir.", "Altını kapatıp çikolatayı ekle ve eriyene kadar karıştır.", "Borcama bir sıra bisküvi, bir sıra sıcak puding dizip buzdolabında 2 saat soğut."]
+      },
+      {
+        ad: "Klasik Muhallebi", kat: "Tatlı", items: ["sut", "un", "seker", "tereyagi"],
+        note: "İpeksi kıvamda, tarçınla hafif tatlı",
+        malzemeler: ["4 su bardağı süt", "3 yemek kaşığı un", "Yarım su bardağı şeker", "1 yemek kaşığı tereyağı", "Tarçın (isteğe bağlı)"],
+        tarif: ["Süt, un ve şekeri tencerede pürüzsüz olana kadar çırp.", "Orta ateşte sürekli karıştırarak koyulaşıp göz göz olana kadar pişir.", "Altını kapatıp tereyağını ekle, karıştırıp kaselere paylaştır."]
+      },
+      {
+        ad: "Un Helvası", kat: "Tatlı", items: ["un", "tereyagi", "siviyag", "seker", "sut"],
+        note: "Mis kokulu, kavrulmuş tam ölçülü helva",
+        malzemeler: ["2 su bardağı un", "100g tereyağı", "Yarım çay bardağı sıvı yağ", "1.5 su bardağı toz şeker", "2 su bardağı süt veya su"],
+        tarif: ["Şeker ve sütü/suyu ayrı bir kapta karıştırıp şekeri erit.", "Yağları tencerede eritip unu ekle, kısık ateşte kokusu çıkıp rengi koyulaşana kadar sürekli kavur.", "Şerbeti yavaşça döküp karıştır, suyunu çekip toparlanınca sıcak/ılık şekil verip servis et."]
+      },
+      {
+        ad: "Ev Yapımı Çikolatalı Puding", kat: "Tatlı", items: ["sut", "seker", "un", "cikolata_sutlu", "tereyagi"],
+        note: "Hazır paketsiz, bol çikolatalı kase tatlısı",
+        malzemeler: ["3 su bardağı süt", "Yarım su bardağı şeker", "2 yemek kaşığı un", "1 paket sütlü/bitter çikolata (60-80g)", "1 tatlı kaşığı tereyağı"],
+        tarif: ["Süt, şeker ve unu topak kalmayacak şekilde çırpıp kaynayana kadar karıştırarak pişir.", "Altını kapatınca çikolata ve tereyağını ekleyip eriyene kadar çırp.", "Kaselere bölüştür, oda sıcaklığına gelince buzdolabında soğut."]
+      },
+      {
+        ad: "Tavada Pankek", kat: "Tatlı", items: ["un", "sut", "yumurta", "seker", "cikolata_sutlu"],
+        note: "Yumuşacık kabaran çikolatalı kule",
+        malzemeler: ["1 su bardağı süt", "1.5 su bardağı un", "1 adet yumurta", "2 yemek kaşığı şeker", "1 paket kabartma tozu", "Üzeri için çikolata"],
+        tarif: ["Yumurta ve şekeri çırp, süt ve un/kabartma tozunu ekleyip koyu akışkan bir hamur yap.", "Hafif yağlanmış sıcak tavaya kaşıkla dök, üzeri göz göz olunca ters çevir.", "Çikolata gezdirerek servis et."]
+      },
+      {
+        ad: "Yalancı Tavuk Göğsü", kat: "Tatlı", items: ["sut", "un", "seker", "tereyagi"],
+        note: "Sakız gibi kıvamlı klasik sütlü tatlı",
+        malzemeler: ["1 litre süt", "125g tereyağı", "1 su bardağı un", "1 su bardağı toz şeker", "1 paket vanilin (isteğe bağlı)"],
+        tarif: ["Tereyağını tencerede eritip unu kokusu çıkana kadar (rengini yakmadan) 3-4 dakika kavur.", "Sütü yavaşça ekleyip çırpıcıyla hızlıca karıştır, şekeri ekle.", "Koyulaşınca ocaktan al, pürüzsüz olması için mikserle 3 dakika çırpıp borcama dök."]
+      },
+      {
+        ad: "Fincanda Çikolatalı Sufle", kat: "Tatlı", items: ["yumurta", "seker", "un", "sut", "siviyag", "cikolata_sutlu"],
+        note: "Fırınsız, tencerede 10 dakikada akışkan tatlı",
+        malzemeler: ["1 adet yumurta", "Yarım çay bardağı şeker", "Yarım çay bardağı süt", "Yarım çay bardağı sıvı yağ", "1 çay bardağı un", "4 kare sütlü/bitter çikolata"],
+        tarif: ["Yumurta ve şekeri köpürene kadar çırp; süt, yağ ve unu ekleyip karıştır.", "Yağlanmış kahve fincanlarına yarısına kadar dök, ortasına 2 kare çikolata batır.", "Tencereye fincanların yarısına gelecek kadar sıcak su koy, kapağı kapalı 8-10 dakika pişir."]
+      },
+      {
+        ad: "Mozaik Pasta", kat: "Tatlı", items: ["biskuvi", "sut", "tereyagi", "seker", "cikolata_sutlu"],
+        note: "Pişirmesiz, buzlukta dinlenen efsane tatlı",
+        malzemeler: ["1.5 paket petibör bisküvi", "1 su bardağı süt", "3 yemek kaşığı tereyağı (eritilmiş)", "3 yemek kaşığı şeker", "1 paket çikolata (60g, eritilmiş)"],
+        tarif: ["Eritilmiş tereyağı, süt, şeker ve eritilmiş çikolatayı bir kapta karıştır.", "Bisküvileri iri parçalar halinde kırıp sosa ekle, ezmeden harmanla.", "Streç filme sarıp rulo veya piramit şekli ver, buzlukta 2-3 saat dondurup dilimle."]
       }
     ];
 
