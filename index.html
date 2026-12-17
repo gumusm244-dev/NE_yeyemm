@@ -297,4 +297,428 @@
       height: 100%;
       border-radius: 50%;
       border: 4px solid var(--pink-light);
-      box-shadow: 0 0 28px rgba(232, 122, 15
+      box-shadow: 0 0 28px rgba(232, 122, 159, 0.35);
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+
+    .wheel-result {
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--pink-light);
+      min-height: 28px;
+    }
+
+    /* Alışveriş Listesi */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg-soft);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      gap: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .list-item.checked {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .summary-box {
+      background: rgba(232, 122, 159, 0.1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-box strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-top: 4px;
+    }
+
+    /* Sekme Görünürlüğü */
+    .page { display: none; animation: fadeIn 0.25s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tıklamada Saçılan Minik Kırmızı Güller */
+    .rose-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 99999;
+      font-size: 16px;
+      line-height: 1;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: roseBurst var(--dur, 850ms) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    @keyframes roseBurst {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand-title">
+        <span>NE</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;">
+          <!-- Minik Çorba Kepçesi SVG İkonu -->
+          <svg class="ladle-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M52 10L24 38" stroke="#f4a8c1" stroke-width="5" stroke-linecap="round"/>
+            <path d="M12 38C12 45.1797 18.268 51 26 51C33.732 51 40 45.1797 40 38H12Z" fill="#e87a9f" stroke="#fdf2f6" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="52" cy="10" r="3" fill="#fdf2f6"/>
+          </svg>
+          <span>YİYELİM</span>
+        </span>
+      </div>
+      <div class="subtitle">BİM &amp; Migros Fiyat Karşılaştırmalı Yemek Seçici</div>
+      <div class="sync-badge" id="syncStatus">📊 Örnek güncel fiyatlarla çalışıyor</div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('meals', this)">🍲 Menüler</button>
+      <button class="tab-btn" onclick="switchTab('wheel', this)">🎡 Çark</button>
+      <button class="tab-btn" onclick="switchTab('list', this)">🛒 Liste (<span id="listCount">0</span>)</button>
+    </nav>
+
+    <!-- MENÜLER SEKMESİ -->
+    <section id="meals" class="page active">
+      <div class="card">
+        <div class="controls">
+          <div class="control-group">
+            <label for="budget">Maksimum Bütçe (TL)</label>
+            <input type="number" id="budget" value="400" min="50" step="25" oninput="renderMeals()" />
+          </div>
+          <div class="control-group">
+            <label for="servings">Kişi Sayısı</label>
+            <select id="servings" onchange="renderMeals()">
+              <option value="1">1 Kişilik</option>
+              <option value="2" selected>2 Kişilik</option>
+              <option value="3">3 Kişilik</option>
+              <option value="4">4 Kişilik</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="mealList"></div>
+    </section>
+
+    <!-- ÇARK SEKMESİ -->
+    <section id="wheel" class="page">
+      <div class="card wheel-wrapper">
+        <div class="wheel-box">
+          <div class="wheel-pointer">🔻</div>
+          <canvas id="wheel" width="320" height="320"></canvas>
+        </div>
+        <div class="wheel-result" id="wheelResult">Çarkı çevir, bugünkü yemeği seçsin!</div>
+        <button class="btn" onclick="spinWheel()">🎲 ÇARKI ÇEVİR</button>
+      </div>
+    </section>
+
+    <!-- ALIŞVERİŞ LİSTESİ SEKMESİ -->
+    <section id="list" class="page">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="font-size:1rem;">Alışveriş Listesi</h3>
+          <button class="btn btn-secondary" style="width:auto;padding:6px 12px;font-size:0.78rem;" onclick="clearList()">Temizle</button>
+        </div>
+        <div id="shoppingItems">
+          <p style="color:var(--text-muted);font-size:0.88rem;text-align:center;padding:18px 0;">
+            Henüz yemek eklemediniz. Menülerden bir yemek seçip listeye ekleyebilirsiniz.
+          </p>
+        </div>
+        <div class="summary-bar">
+          <div class="summary-box">
+            <span class="market-name market-bim">BİM TOPLAM</span>
+            <strong id="totalBim">0 TL</strong>
+          </div>
+          <div class="summary-box">
+            <span class="market-name market-migros">MİGROS TOPLAM</span>
+            <strong id="totalMigros">0 TL</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Temel Malzeme Fiyat Havuzu (fiyatlar.json gelirse otomatik güncellenir)
+    let prices = {
+      tavuk_gogus: { name: "Tavuk Göğsü (500g)", bim: 115, migros: 129 },
+      kiyma: { name: "Dana Kıyma (400g)", bim: 210, migros: 235 },
+      makarna: { name: "Makarna (500g)", bim: 22, migros: 27 },
+      pirinc: { name: "Baldo Pirinç (500g)", bim: 38, migros: 46 },
+      patates: { name: "Patates (1kg)", bim: 18, migros: 24 },
+      sogan: { name: "Kuru Soğan (1kg)", bim: 15, migros: 20 },
+      domates: { name: "Domates (1kg)", bim: 35, migros: 44 },
+      salca: { name: "Domates Salçası (küçük)", bim: 29, migros: 36 },
+      krema: { name: "Sıvı Krema (200ml)", bim: 32, migros: 39 },
+      kasar: { name: "Kaşar Peyniri (250g)", bim: 78, migros: 89 },
+      yumurta: { name: "Yumurta (6'lı)", bim: 34, migros: 42 },
+      mercimek: { name: "Kırmızı Mercimek (500g)", bim: 31, migros: 38 },
+      yogurt: { name: "Yoğurt (500g)", bim: 28, migros: 34 },
+      biber: { name: "Yeşil Biber (250g)", bim: 20, migros: 26 },
+      nohut: { name: "Nohut (500g)", bim: 36, migros: 45 }
+    };
+
+    const meals = [
+      { id: 1, name: "Kremalı Tavuklu Makarna", desc: "Pratik, doyurucu ve tam ikilik favori.", items: ["tavuk_gogus", "makarna", "krema"] },
+      { id: 2, name: "Tavuk Sote & Pirinç Pilavı", desc: "Biberli, domatesli sosuyla klasik ev yemeği.", items: ["tavuk_gogus", "biber", "domates", "sogan", "pirinc"] },
+      { id: 3, name: "Kıymalı Fırın Makarna", desc: "Üzeri kaşarlı, bol soslu nefis fırın lezzeti.", items: ["kiyma", "makarna", "kasar", "salca"] },
+      { id: 4, name: "Kırmızı Mercimek Çorbası & Menemen", desc: "Hızlı, ekonomik ve sıcacık akşam menüsü.", items: ["mercimek", "sogan", "domates", "biber", "yumurta"] },
+      { id: 5, name: "Patates Oturtma & Yoğurt", desc: "Tam anne eli değmiş gibi doyurucu tencere yemeği.", items: ["kiyma", "patates", "sogan", "salca", "yogurt"] },
+      { id: 6, name: "Kıymalı Soslu Makarna (Bolonez)", desc: "20 dakikada hazır klasik kurtarıcı.", items: ["kiyma", "makarna", "domates", "salca", "sogan"] },
+      { id: 7, name: "Fırında Baharatlı Tavuk & Patates", desc: "Uğraştırmayan, tepsiye atıp unutmalık lezzet.", items: ["tavuk_gogus", "patates", "salca", "yogurt"] },
+      { id: 8, name: "Nohut Yemeği & Pilav", desc: "Akşamdan ıslatılmışsa efsane ikili.", items: ["nohut", "sogan", "salca", "pirinc"] },
+      { id: 9, name: "Kaşarlı Menemen", desc: "Geç saatlerin en hızlı ve en güzel çözümü.", items: ["domates", "biber", "yumurta", "kasar"] },
+      { id: 10, name: "Tavuklu Yoğurtlu Patates", desc: "Hafif ve ferah, özellikle sıcak akşamlara.", items: ["tavuk_gogus", "patates", "yogurt"] }
+    ];
+
+    let shoppingList = JSON.parse(localStorage.getItem("neYiyelimList") || "[]");
+    let currentRotation = 0;
+
+    // Eğer GitHub'da fiyatlar.json varsa otomatik çek
+    async function loadLivePrices() {
+      try {
+        const res = await fetch("./fiyatlar.json?t=" + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.prices) {
+          prices = { ...prices, ...data.prices };
+          document.getElementById("syncStatus").textContent =
+            "✅ Güncel fiyatlar yüklendi (" + (data.updatedAt || "bugün") + ")";
+          renderMeals();
+          renderList();
+        }
+      } catch (e) {
+        // Dosya yoksa örnek fiyatlarla devam eder
+      }
+    }
+
+    function calcMealCost(meal, servings) {
+      const factor = servings / 2; // Baz tarifler 2 kişilik
+      let bim = 0, migros = 0;
+      meal.items.forEach(k => {
+        if (prices[k]) {
+          bim += prices[k].bim * factor;
+          migros += prices[k].migros * factor;
+        }
+      });
+      return { bim: Math.round(bim), migros: Math.round(migros) };
+    }
+
+    function renderMeals() {
+      const budget = Number(document.getElementById("budget").value) || 9999;
+      const servings = Number(document.getElementById("servings").value) || 2;
+      const container = document.getElementById("mealList");
+      container.innerHTML = "";
+
+      const filtered = meals.filter(m => calcMealCost(m, servings).bim <= budget);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);">Bu bütçeye uygun menü bulunamadı. Bütçeyi biraz artırabilirsiniz.</div>`;
+        drawWheel(meals);
+        return;
+      }
+
+      filtered.forEach(meal => {
+        const cost = calcMealCost(meal, servings);
+        const cheaper = cost.bim <= cost.migros ? "BİM daha ucuz" : "Migros daha ucuz";
+        const card = document.createElement("div");
+        card.className = "meal-card";
+        card.innerHTML = `
+          <div class="meal-header">
+            <div class="meal-name">${meal.name}</div>
+            <div class="meal-tag">${cheaper}</div>
+          </div>
+          <div class="meal-desc">${meal.desc}</div>
+          <div class="price-row">
+            <div class="price-box ${cost.bim <= cost.migros ? 'cheapest' : ''}">
+              <span class="market-name market-bim">BİM</span>
+              <strong>${cost.bim} TL</strong>
+            </div>
+            <div class="price-box ${cost.migros < cost.bim ? 'cheapest' : ''}">
+              <span class="market-name market-migros">MİGROS</span>
+              <strong>${cost.migros} TL</strong>
+            </div>
+          </div>
+          <button class="btn" onclick="addMealToList(${meal.id})">🛒 Malzemeleri Listeye Ekle</button>
+        `;
+        container.appendChild(card);
+      });
+
+      drawWheel(filtered);
+    }
+
+    function addMealToList(mealId) {
+      const meal = meals.find(m => m.id === mealId);
+      if (!meal) return;
+      meal.items.forEach(k => {
+        if (prices[k] && !shoppingList.some(i => i.key === k)) {
+          shoppingList.push({ key: k, name: prices[k].name, bim: prices[k].bim, migros: prices[k].migros, checked: false });
+        }
+      });
+      saveAndRenderList();
+    }
+
+    function toggleItem(idx) {
+      shoppingList[idx].checked = !shoppingList[idx].checked;
+      saveAndRenderList();
+    }
+
+    function clearList() {
+      shoppingList = [];
+      saveAndRenderList();
+    }
+
+    function saveAndRenderList() {
+      localStorage.setItem("neYiyelimList", JSON.stringify(shoppingList));
+      renderList();
+    }
+
+    function renderList() {
+      const box = document.getElementById("shoppingItems");
+      document.getElementById("listCount").textContent = shoppingList.length;
+      if (shoppingList.length === 0) {
+        box.innerHTML = `<p style="color:var(--text-muted);font-size:0.88rem;text-align:center;padding:18px 0;">Henüz yemek eklemediniz. Menülerden bir yemek seçip listeye ekleyebilirsiniz.</p>`;
+        document.getElementById("totalBim").textContent = "0 TL";
+        document.getElementById("totalMigros").textContent = "0 TL";
+        return;
+      }
+
+      let totalBim = 0, totalMigros = 0;
+      box.innerHTML = "";
+      shoppingList.forEach((item, idx) => {
+        totalBim += item.bim;
+        totalMigros += item.migros;
+        const el = document.createElement("div");
+        el.className = "list-item" + (item.checked ? " checked" : "");
+        el.onclick = () => toggleItem(idx);
+        el.innerHTML = `
+          <span>${item.checked ? "☑" : "☐"} ${item.name}</span>
+          <span style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">${item.bim}₺ / ${item.migros}₺</span>
+        `;
+        box.appendChild(el);
+      });
+
+      document.getElementById("totalBim").textContent = totalBim + " TL";
+      document.getElementById("totalMigros").textContent = totalMigros + " TL";
+    }
+
+    // Çark Çizimi ve Çevirme
+    let wheelItems = meals;
+    function drawWheel(list) {
+      wheelItems = list.length ? list : meals;
+      const canvas = document.getElementById("wheel");
+      const ctx = canvas.getContext("2d");
+      const cx = 160, cy = 160, r = 152;
+      const slice = (2 * Math.PI) / wheelItems.length;
+      const colors = ["#b84b72", "#52253a", "#d96b93", "#3a1b2a"];
+
+      ctx.clearRect(0, 0, 320, 320);
+      wheelItems.forEach((item, i) => {
+        const start = i * slice;
+        const end = start + slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.2)";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px sans-serif";
+        const shortName = item.name.length > 16 ? item.name.slice(0, 15) + "…" : item.name;
+        ctx.fillText(shortName, r - 14, 4);
+        ctx.restore();
+      });
+    }
+
+    function spinWheel() {
+      const canvas = document.getElementById("wheel");
+      const extra = 1440 + Math.floor(Math.random() * 360);
+      currentRotation += extra;
+      canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+      document.getElementById("wheelResult").textContent = "Çark dönüyor...";
+      setTimeout(() => {
+        const deg = (360 - (currentRotation % 360) + 270) % 360;
+        const idx = Math.floor((deg / 360) * wheelItems.length) % wheelItems.length;
+        const winner = wheelItems[idx];
+        document.getElementById("wheelResult").textContent = "🎉 Bugün: " + winner.name + "!";
+      }, 4000);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    // Herhangi bir yere veya tuşa tıklandığında 3-4 adet minik kırmızı gül saçma efekti
+    document.addEventListener("pointerdown", (e) => {
+      const count = 3 + Math.floor(Math.random() * 2); // 3 veya 4 tane
+      for (let i = 0; i < count; i++) {
+        const rose = document.createElement("span");
+        rose.className = "rose-particle";
+        rose.textContent = "🌹";
+        rose.style.left = e.clientX + "px";
+        rose.style.top = e.clientY + "px";
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.9;
+        const dist = 34 + Math.random() * 44;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist - 18;
+        const rot = (Math.random() - 0.5) * 140;
+        const dur = 700 + Math.random() * 350;
+
+        rose.style.setProperty("--dx", dx.toFixed(1) + "px");
+        rose.style.setProperty("--dy", dy.toFixed(1) + "px");
+        rose.style.setProperty("--rot", rot.toFixed(0) + "deg");
+        rose.style.setProperty("--dur", dur.toFixed(0) + "ms");
+
+        document.body.appendChild(rose);
+        setTimeout(() => rose.remove(), dur + 50);
+      }
+    });
+
+    // Başlat
+    renderMeals();
+    renderList();
+    loadLivePrices();
+  </script>
+</body>
+</html>
