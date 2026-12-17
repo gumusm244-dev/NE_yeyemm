@@ -453,9 +453,48 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
       pointer-events: none;
     }
+
+    /* --- 4 SN AÇILIŞ (SPLASH) EKRANI --- */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      transition: opacity 0.5s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #splashScreen img {
+      width: 230px;
+      max-width: 70vw;
+      height: auto;
+      border-radius: 24px;
+      border: 2px solid var(--accent2);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+    }
+    #splashScreen p {
+      color: var(--accent2);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+    }
   </style>
 </head>
 <body>
+  <!-- AÇILIŞ EKRANI (4 SN) -->
+  <div id="splashScreen" onclick="hideSplash()">
+    <img src="giris.jpg" alt="Ne Yiyelim?" />
+    <p>🍽️ NE YİYELİM?</p>
+  </div>
+
   <div class="container">
     <div class="header">
       <h1>🍽️ NE YİYELİM?</h1>
@@ -1347,46 +1386,47 @@
 
     updateCartBadges();
     loadData();
+
     /* --- BALONCUK PATLAMA SESİ (Web Audio API) --- */
-let popAudioCtx = null;
+    let popAudioCtx = null;
 
-function playBubblePop() {
-  try {
-    if (!popAudioCtx) {
-      popAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBubblePop() {
+      try {
+        if (!popAudioCtx) {
+          popAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (popAudioCtx.state === "suspended") {
+          popAudioCtx.resume();
+        }
+        const now = popAudioCtx.currentTime;
+        const osc = popAudioCtx.createOscillator();
+        const gain = popAudioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.065);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(popAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } catch (e) {}
     }
-    if (popAudioCtx.state === "suspended") {
-      popAudioCtx.resume();
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("button, .entry-card, .card.clickable, .chip, .cart-tab, .roulette-box");
+      if (target) playBubblePop();
+    });
+
+    /* --- 4 SANİYE SONRA AÇILIŞ EKRANINI GİZLE --- */
+    function hideSplash() {
+      const sp = document.getElementById("splashScreen");
+      if (!sp || sp.classList.contains("hide")) return;
+      sp.classList.add("hide");
+      setTimeout(() => sp.remove(), 500);
     }
-
-    const now = popAudioCtx.currentTime;
-    const osc = popAudioCtx.createOscillator();
-    const gain = popAudioCtx.createGain();
-
-    osc.type = "sine";
-    // Baloncuk patlama hissi: frekans hızlıca yukarı çıkıp sönümlenir
-    osc.frequency.setValueAtTime(320, now);
-    osc.frequency.exponentialRampToValueAtTime(880, now + 0.065);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-
-    osc.connect(gain);
-    gain.connect(popAudioCtx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.09);
-  } catch (e) {
-    // Ses desteklenmeyen ortamlarda sessizce geç
-  }
-}
-
-// Butonlara, filtrelere ve tıklanabilir kartlara tıklandığında çal
-document.addEventListener("click", (e) => {
-  const target = e.target.closest("button, .entry-card, .card.clickable, .chip, .cart-tab, .roulette-box");
-  if (target) playBubblePop();
-});
+    setTimeout(hideSplash, 4000);
   </script>
 </body>
 </html>
