@@ -1,0 +1,80 @@
+{
+  "updatedAt": "17.12.2026 19:56",
+  "prices": {
+    "tavuk_gogus": {
+      "name": "Tavuk Göğsü (500g)",
+      "bim": 115,
+      "migros": 129
+    },
+    "kiyma": {
+      "name": "Dana Kıyma (400g)",
+      "bim": 330,
+      "migros": 330
+    },
+    "makarna": {
+      "name": "Makarna (500g)",
+      "bim": 20,
+      "migros": 21
+    },
+    "pirinc": {
+      "name": "Baldo Pirinç (500g)",
+      "bim": 38,
+      "migros": 46
+    },
+    "patates": {
+      "name": "Patates (1kg)",
+      "bim": 16,
+      "migros": 48
+    },
+    "sogan": {
+      "name": "Kuru Soğan (1kg)",
+      "bim": 15,
+      "migros": 38
+    },
+    "domates": {
+      "name": "Domates (1kg)",
+      "bim": 69,
+      "migros": 50
+    },
+    "salca": {
+      "name": "Domates Salçası (küçük)",
+      "bim": 69,
+      "migros": 69
+    },
+    "krema": {
+      "name": "Sıvı Krema (200ml)",
+      "bim": 32,
+      "migros": 180
+    },
+    "kasar": {
+      "name": "Kaşar Peyniri (250g)",
+      "bim": 78,
+      "migros": 408
+    },
+    "yumurta": {
+      "name": "Yumurta (6'lı)",
+      "bim": 64,
+      "migros": 160
+    },
+    "mercimek": {
+      "name": "Kırmızı Mercimek (500g)",
+      "bim": 31,
+      "migros": 150
+    },
+    "yogurt": {
+      "name": "Yoğurt (500g)",
+      "bim": 44,
+      "migros": 52
+    },
+    "biber": {
+      "name": "Yeşil Biber (250g)",
+      "bim": 85,
+      "migros": 90
+    },
+    "nohut": {
+      "name": "Nohut (500g)",
+      "bim": 28,
+      "migros": 69
+    }
+  }
+}
