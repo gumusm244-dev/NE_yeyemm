@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NE YİYELİM</title>
+  <style>
+    :root {
+      --bg-dark: #1d1016;
+      --bg-card: #2c1821;
+      --bg-soft: #3a202c;
+      --pink-main: #e87a9f;
+      --pink-light: #f4a8c1;
+      --pink-deep: #b84b72;
+      --text-main: #fdf2f6;
+      --text-muted: #c9a7b5;
+      --bim-color: #ef4444;
+      --migros-color: #f97316;
+      --green: #34d399;
+      --border: rgba(232, 122, 159, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #311723 0%, #1d1016 55%, #160c11 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header & Kepçe İkonu */
+    header {
+      text-align: center;
+      padding: 18px 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--pink-light);
+      text-shadow: 0 4px 18px rgba(232, 122, 159, 0.35);
+    }
+
+    .ladle-icon {
+      width: 34px;
+      height: 34px;
+      display: inline-block;
+      animation: ladleSwing 2.6s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    @keyframes ladleSwing {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(10deg); }
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Fiyat Durum Çubuğu */
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(232, 122, 159, 0.14);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--pink-light);
+    }
+
+    /* Navigasyon Sekmeleri */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), background 0.2s, color 0.2s;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.92);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--pink-main), var(--pink-deep));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(232, 122, 159, 0.3);
+    }
+
+    /* Kartlar & Filtreler */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .control-group input,
+    .control-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* Yemek Kartı */
+    .meal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), border-color 0.2s;
+    }
+
+    .meal-card:hover {
+      border-color: var(--pink-main);
+    }
+
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .meal-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .meal-tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--green);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .meal-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .price-box {
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .price-box.cheapest {
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.1);
+    }
+
+    .market-name {
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    .market-bim { color: #ff6b6b; }
+    .market-migros { color: #ffa94d; }
+
+    /* Animasyonlu Butonlar */
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--pink-main), var(--pink-deep));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(232, 122, 159, 0.28);
+      transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), filter 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.93);
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--pink-light);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    /* Çark Bölümü */
+    .wheel-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0;
+    }
+
+    .wheel-box {
+      position: relative;
+      width: 260px;
+      height: 260px;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 24px;
+      z-index: 5;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+    }
+
+    canvas#wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 4px solid var(--pink-light);
+      box-shadow: 0 0 28px rgba(232, 122, 15
