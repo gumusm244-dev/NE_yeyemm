@@ -2,8 +2,15 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NE YİYELİM? — Yemek & Market Fiyat Kıyasla</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8b1e58" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NE YİYELİM?" />
+  <link rel="apple-touch-icon" href="giris.jpg" />
   <style>
     :root {
       --bg1: #8b1e58;
@@ -16,18 +23,31 @@
       --accent2: #ffd166;
       --green: #2ecc71;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      min-height: 100%;
+      overscroll-behavior-y: contain;
+    }
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       background: linear-gradient(135deg, var(--bg1), var(--bg2));
       color: var(--text);
-      padding: 16px;
-      padding-bottom: 92px;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
       overflow-x: hidden;
     }
+    button, .entry-card, .card.clickable, .chip, .roulette-box {
+      touch-action: manipulation;
+    }
     .container { max-width: 980px; margin: 0 auto; }
-    .header { text-align: center; padding: 18px 10px 10px; }
-    .header h1 { font-size: 2rem; font-weight: 800; letter-spacing: 0.5px; }
+    .header { text-align: center; padding: 14px 10px 10px; }
+    .header h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: 0.5px; }
     .badge {
       display: inline-block;
       margin-top: 8px;
@@ -36,7 +56,7 @@
       background: rgba(46, 204, 113, 0.2);
       border: 1px solid rgba(46, 204, 113, 0.5);
       color: #d4fce6;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
     .hidden { display: none !important; }
 
@@ -44,15 +64,15 @@
     .entry-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
-      margin-top: 32px;
+      gap: 16px;
+      margin-top: 24px;
     }
     .entry-card {
       background: var(--card);
       border: 1px solid var(--card-border);
       backdrop-filter: blur(12px);
       border-radius: 24px;
-      padding: 36px 24px;
+      padding: 30px 20px;
       text-align: center;
       cursor: pointer;
       transition: transform 0.2s, background 0.2s, border-color 0.2s;
@@ -62,26 +82,31 @@
       background: rgba(255, 255, 255, 0.18);
       border-color: var(--accent2);
     }
-    .entry-card .emoji { font-size: 3.4rem; margin-bottom: 12px; display: block; }
-    .entry-card h2 { font-size: 1.5rem; margin-bottom: 8px; }
-    .entry-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
+    .entry-card .emoji { font-size: 3.2rem; margin-bottom: 10px; display: block; }
+    .entry-card h2 { font-size: 1.4rem; margin-bottom: 8px; }
+    .entry-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
 
     /* Üst Navigasyon */
     .topbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       justify-content: space-between;
       align-items: center;
-      margin: 18px 0;
+      margin: 16px 0;
+    }
+    .topbar > div {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .btn {
       border: none;
       border-radius: 12px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       transition: opacity 0.2s, transform 0.1s;
     }
     .btn:active { transform: scale(0.97); }
@@ -90,29 +115,35 @@
     .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid var(--card-border); }
 
     /* Filtreler & Arama */
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .controls input {
       flex: 1;
       min-width: 180px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--card-border);
       background: rgba(0, 0, 0, 0.25);
       color: #fff;
-      font-size: 0.95rem;
+      font-size: 16px;
       outline: none;
     }
     .controls input::placeholder { color: #e2c0d2; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
     .chip {
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
       background: rgba(255,255,255,0.12);
       border: 1px solid var(--card-border);
       color: #fff;
       font-size: 0.85rem;
       cursor: pointer;
+      white-space: nowrap;
     }
     .chip.active { background: var(--accent2); color: #2b122c; font-weight: 700; border-color: var(--accent2); }
 
@@ -120,13 +151,13 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -140,7 +171,7 @@
       background: rgba(255, 255, 255, 0.18);
     }
     .card-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
-    .card h3 { font-size: 1.08rem; }
+    .card h3 { font-size: 1.06rem; }
     .tag {
       font-size: 0.72rem;
       padding: 4px 8px;
@@ -153,10 +184,11 @@
     .prices-row {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       background: rgba(0,0,0,0.22);
       border-radius: 12px;
       padding: 9px 12px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
     .bim-text { color: #ff8e96; font-weight: 700; }
     .migros-text { color: #ffc085; font-weight: 700; }
@@ -167,23 +199,23 @@
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--accent2);
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       cursor: pointer;
     }
-    .roulette-box h2 { color: var(--accent2); margin-bottom: 6px; }
+    .roulette-box h2 { color: var(--accent2); margin-bottom: 6px; font-size: 1.2rem; }
 
     /* Tarif Modal Penceresi */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(18, 6, 22, 0.78);
+      background: rgba(18, 6, 22, 0.8);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
       z-index: 1000;
     }
     .modal-content {
@@ -192,27 +224,28 @@
       border-radius: 22px;
       max-width: 560px;
       width: 100%;
-      max-height: 88vh;
+      max-height: 86dvh;
       overflow-y: auto;
-      padding: 22px;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px;
       position: relative;
       box-shadow: 0 20px 50px rgba(0,0,0,0.5);
     }
     .modal-close {
       position: absolute;
-      top: 14px;
-      right: 14px;
+      top: 12px;
+      right: 12px;
       background: rgba(255,255,255,0.16);
       border: none;
       color: #fff;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      font-size: 1.1rem;
+      font-size: 1.2rem;
       cursor: pointer;
       font-weight: bold;
     }
-    .modal-content h2 { font-size: 1.45rem; color: var(--accent2); padding-right: 36px; margin-bottom: 6px; }
+    .modal-content h2 { font-size: 1.35rem; color: var(--accent2); padding-right: 40px; margin-bottom: 6px; }
     .modal-section { margin-top: 16px; }
     .modal-section h4 { font-size: 1rem; color: #ff9bc0; margin-bottom: 8px; }
     .modal-section ul, .modal-section ol { padding-left: 20px; line-height: 1.6; font-size: 0.94rem; color: #f8e8f1; }
@@ -235,13 +268,13 @@
     .btn-add-cart {
       width: 100%;
       margin-top: 8px;
-      padding: 9px 12px;
+      padding: 11px 12px;
       border-radius: 12px;
       border: 1px solid rgba(46, 204, 113, 0.55);
       background: rgba(46, 204, 113, 0.22);
       color: #e2ffe9;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
     }
@@ -255,13 +288,13 @@
     .btn-meal-cart {
       width: 100%;
       margin-top: 12px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: none;
       background: var(--green);
       color: #0e2e1b;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       cursor: pointer;
       transition: opacity 0.2s, transform 0.1s;
     }
@@ -271,8 +304,8 @@
     /* Yüzen Sepet Butonu */
     .cart-fab {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       z-index: 900;
       display: flex;
       align-items: center;
@@ -283,7 +316,7 @@
       background: linear-gradient(135deg, #6d1f53, #3c1747);
       color: #fff;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       cursor: pointer;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       transition: transform 0.15s;
@@ -311,13 +344,13 @@
     }
     .cart-tab {
       flex: 1;
-      padding: 9px 10px;
+      padding: 10px 8px;
       border-radius: 12px;
       border: 1px solid var(--card-border);
       background: rgba(255,255,255,0.08);
       color: var(--muted);
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
     .cart-tab.active {
@@ -353,8 +386,8 @@
       min-width: 0;
     }
     .cart-item-left input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       margin-top: 2px;
       accent-color: var(--green);
       cursor: pointer;
@@ -377,8 +410,8 @@
       flex-shrink: 0;
     }
     .qty-btn {
-      width: 26px;
-      height: 26px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
       border: 1px solid var(--card-border);
       background: rgba(255,255,255,0.14);
@@ -391,7 +424,7 @@
       border: 1px solid rgba(255, 80, 100, 0.45);
       color: #ffd0d6;
       border-radius: 8px;
-      padding: 4px 8px;
+      padding: 6px 9px;
       cursor: pointer;
       font-size: 0.82rem;
     }
@@ -427,8 +460,8 @@
     }
     .cart-footer-btns .btn {
       flex: 1;
-      font-size: 0.84rem;
-      padding: 9px 12px;
+      font-size: 0.86rem;
+      padding: 10px 12px;
     }
     .cart-empty {
       text-align: center;
@@ -440,18 +473,20 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 78px;
+      bottom: calc(78px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
       background: rgba(20, 48, 30, 0.95);
       border: 1px solid var(--green);
       color: #d7ffe5;
       padding: 9px 16px;
       border-radius: 999px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       z-index: 1200;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
       pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
     }
 
     /* --- 4 SN AÇILIŞ (SPLASH) EKRANI --- */
@@ -473,8 +508,8 @@
       pointer-events: none;
     }
     #splashScreen img {
-      width: 230px;
-      max-width: 70vw;
+      width: 220px;
+      max-width: 68vw;
       height: auto;
       border-radius: 24px;
       border: 2px solid var(--accent2);
@@ -485,6 +520,41 @@
       font-weight: 800;
       font-size: 1.25rem;
       letter-spacing: 0.5px;
+    }
+
+    /* --- TELEFON (MOBİL) DÜZENİ --- */
+    @media (max-width: 600px) {
+      .header h1 { font-size: 1.65rem; }
+      .grid { grid-template-columns: 1fr; }
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .topbar > div {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .chips::-webkit-scrollbar { display: none; }
+      .modal-content {
+        padding: 18px 16px;
+        border-radius: 20px;
+      }
+      .prices-row {
+        font-size: 0.84rem;
+        padding: 8px 10px;
+      }
+      .cart-fab {
+        padding: 11px 16px;
+        font-size: 0.9rem;
+      }
     }
   </style>
 </head>
@@ -522,7 +592,7 @@
       <div class="topbar">
         <button class="btn btn-ghost" onclick="openSection('entry')">← Giriş Ekranı</button>
         <div>
-          <button class="btn btn-yellow" onclick="pickRandomMeal()">🎲 Rastgele Yemek Seç</button>
+          <button class="btn btn-yellow" onclick="pickRandomMeal()">🎲 Rastgele Yemek</button>
           <button class="btn btn-primary" onclick="openSection('catalog')">🛒 Market Kataloğu</button>
         </div>
       </div>
@@ -565,8 +635,8 @@
       <button class="modal-close" onclick="closeCart()">×</button>
       <h2>🧺 Alışveriş Sepetim</h2>
       <div class="cart-tabs">
-        <button class="cart-tab active" id="tabMarket" onclick="switchCartTab('market')">🛒 Market Sepeti (<span id="tabMarketCount">0</span>)</button>
-        <button class="cart-tab" id="tabMeal" onclick="switchCartTab('meal')">🍲 Yemek Sepeti (<span id="tabMealCount">0</span>)</button>
+        <button class="cart-tab active" id="tabMarket" onclick="switchCartTab('market')">🛒 Market (<span id="tabMarketCount">0</span>)</button>
+        <button class="cart-tab" id="tabMeal" onclick="switchCartTab('meal')">🍲 Yemek (<span id="tabMealCount">0</span>)</button>
       </div>
       <div id="cartModalBody"></div>
     </div>
@@ -1209,6 +1279,7 @@
       document.getElementById("entryScreen").classList.toggle("hidden", sec !== "entry");
       document.getElementById("mealsScreen").classList.toggle("hidden", sec !== "meals");
       document.getElementById("catalogScreen").classList.toggle("hidden", sec !== "catalog");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       if (sec === "meals") renderMeals();
       if (sec === "catalog") renderCatalog();
     }
@@ -1427,6 +1498,11 @@
       setTimeout(() => sp.remove(), 500);
     }
     setTimeout(hideSplash, 4000);
+
+    /* --- PWA SERVICE WORKER KAYDI --- */
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>
