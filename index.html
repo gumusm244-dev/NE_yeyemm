@@ -1347,6 +1347,46 @@
 
     updateCartBadges();
     loadData();
+    /* --- BALONCUK PATLAMA SESİ (Web Audio API) --- */
+let popAudioCtx = null;
+
+function playBubblePop() {
+  try {
+    if (!popAudioCtx) {
+      popAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (popAudioCtx.state === "suspended") {
+      popAudioCtx.resume();
+    }
+
+    const now = popAudioCtx.currentTime;
+    const osc = popAudioCtx.createOscillator();
+    const gain = popAudioCtx.createGain();
+
+    osc.type = "sine";
+    // Baloncuk patlama hissi: frekans hızlıca yukarı çıkıp sönümlenir
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.065);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+    osc.connect(gain);
+    gain.connect(popAudioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.09);
+  } catch (e) {
+    // Ses desteklenmeyen ortamlarda sessizce geç
+  }
+}
+
+// Butonlara, filtrelere ve tıklanabilir kartlara tıklandığında çal
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("button, .entry-card, .card.clickable, .chip, .cart-tab, .roulette-box");
+  if (target) playBubblePop();
+});
   </script>
 </body>
 </html>
