@@ -1,80 +1,405 @@
 {
-  "updatedAt": "17.12.2026 19:56",
-  "prices": {
-    "tavuk_gogus": {
-      "name": "Tavuk Göğsü (500g)",
-      "bim": 115,
-      "migros": 129
+  "guncellenme_tarihi": "17.12.2026 17:28",
+  "katalog": [
+    {
+      "id": "sut",
+      "ad": "Tam Yağlı Süt 1L",
+      "kategori": "Süt & Kahvaltılık",
+      "birim": "1L",
+      "bim_urun": "Dost Tam Yağlı Süt 1L",
+      "bim_fiyat": 33.5,
+      "migros_urun": "Migros Tam Yağlı Süt 1L",
+      "migros_fiyat": 36.95
     },
-    "kiyma": {
-      "name": "Dana Kıyma (400g)",
-      "bim": 330,
-      "migros": 330
+    {
+      "id": "ayran",
+      "ad": "Ayran 1L",
+      "kategori": "İçecek",
+      "birim": "1L",
+      "bim_urun": "Dost Ayran 1L",
+      "bim_fiyat": 24.5,
+      "migros_urun": "Migros Ayran 1L",
+      "migros_fiyat": 27.5
     },
-    "makarna": {
-      "name": "Makarna (500g)",
-      "bim": 20,
-      "migros": 21
+    {
+      "id": "ayran_kucuk",
+      "ad": "Küçük Ayran 200ml",
+      "kategori": "İçecek",
+      "birim": "200ml",
+      "bim_urun": "Dost Ayran 200ml",
+      "bim_fiyat": 6.5,
+      "migros_urun": "Sütaş Ayran 200ml",
+      "migros_fiyat": 9.5
     },
-    "pirinc": {
-      "name": "Baldo Pirinç (500g)",
-      "bim": 38,
-      "migros": 46
+    {
+      "id": "yogurt",
+      "ad": "Yoğurt 1.5kg",
+      "kategori": "Süt & Kahvaltılık",
+      "birim": "1.5kg",
+      "bim_urun": "Dost Yoğurt 1.5kg",
+      "bim_fiyat": 54.0,
+      "migros_urun": "Migros Yoğurt 1.5kg",
+      "migros_fiyat": 59.95
     },
-    "patates": {
-      "name": "Patates (1kg)",
-      "bim": 16,
-      "migros": 48
+    {
+      "id": "yumurta",
+      "ad": "Yumurta (15'li M)",
+      "kategori": "Süt & Kahvaltılık",
+      "birim": "15'li",
+      "bim_urun": "Bili Bili 15'li Yumurta",
+      "bim_fiyat": 62.5,
+      "migros_urun": "Migros 15'li Yumurta",
+      "migros_fiyat": 68.5
     },
-    "sogan": {
-      "name": "Kuru Soğan (1kg)",
-      "bim": 15,
-      "migros": 38
+    {
+      "id": "kasar",
+      "ad": "Taze Kaşar Peyniri 500g",
+      "kategori": "Süt & Kahvaltılık",
+      "birim": "500g",
+      "bim_urun": "Aknaz Taze Kaşar 500g",
+      "bim_fiyat": 139.0,
+      "migros_urun": "Migros Taze Kaşar 500g",
+      "migros_fiyat": 154.95
     },
-    "domates": {
-      "name": "Domates (1kg)",
-      "bim": 69,
-      "migros": 50
+    {
+      "id": "beyaz_peynir",
+      "ad": "Beyaz Peynir 500g",
+      "kategori": "Süt & Kahvaltılık",
+      "birim": "500g",
+      "bim_urun": "Aknaz Tam Yağlı Peynir 500g",
+      "bim_fiyat": 99.0,
+      "migros_urun": "Migros Beyaz Peynir 500g",
+      "migros_fiyat": 112.5
     },
-    "salca": {
-      "name": "Domates Salçası (küçük)",
-      "bim": 69,
-      "migros": 69
+    {
+      "id": "tereyagi",
+      "ad": "Tereyağı 250g",
+      "kategori": "Süt & Kahvaltılık",
+      "birim": "250g",
+      "bim_urun": "Pervin Tereyağı 250g",
+      "bim_fiyat": 95.0,
+      "migros_urun": "Migros Tereyağı 250g",
+      "migros_fiyat": 109.9
     },
-    "krema": {
-      "name": "Sıvı Krema (200ml)",
-      "bim": 32,
-      "migros": 180
+    {
+      "id": "sucuk",
+      "ad": "Dana Sucuk 250g",
+      "kategori": "Et & Tavuk",
+      "birim": "250g",
+      "bim_urun": "Emin Dana Kangal Sucuk 250g",
+      "bim_fiyat": 119.0,
+      "migros_urun": "Migros Dana Sucuk 250g",
+      "migros_fiyat": 134.5
     },
-    "kasar": {
-      "name": "Kaşar Peyniri (250g)",
-      "bim": 78,
-      "migros": 408
+    {
+      "id": "tavuk_gogus",
+      "ad": "Tavuk Göğsü (1kg)",
+      "kategori": "Et & Tavuk",
+      "birim": "1kg",
+      "bim_urun": "BİM Bonfile Göğüs 1kg",
+      "bim_fiyat": 175.0,
+      "migros_urun": "Migros Tavuk Göğsü 1kg",
+      "migros_fiyat": 195.0
     },
-    "yumurta": {
-      "name": "Yumurta (6'lı)",
-      "bim": 64,
-      "migros": 160
+    {
+      "id": "tavuk_but",
+      "ad": "Tavuk Kalçalı But (1kg)",
+      "kategori": "Et & Tavuk",
+      "birim": "1kg",
+      "bim_urun": "BİM Kalçalı But 1kg",
+      "bim_fiyat": 105.0,
+      "migros_urun": "Migros Kalçalı But 1kg",
+      "migros_fiyat": 119.9
     },
-    "mercimek": {
-      "name": "Kırmızı Mercimek (500g)",
-      "bim": 31,
-      "migros": 150
+    {
+      "id": "kiyma",
+      "ad": "Dana Kıyma (500g)",
+      "kategori": "Et & Tavuk",
+      "birim": "500g",
+      "bim_urun": "Emin Dana Kıyma 500g",
+      "bim_fiyat": 245.0,
+      "migros_urun": "Uzman Kasap Kıyma 500g",
+      "migros_fiyat": 269.95
     },
-    "yogurt": {
-      "name": "Yoğurt (500g)",
-      "bim": 44,
-      "migros": 52
+    {
+      "id": "ton_baligi",
+      "ad": "Ton Balığı (2x160g)",
+      "kategori": "Temel Gıda",
+      "birim": "2'li",
+      "bim_urun": "Dardanel/Sera Ton Balığı 2'li",
+      "bim_fiyat": 99.0,
+      "migros_urun": "Migros Ton Balığı 2'li",
+      "migros_fiyat": 114.5
     },
-    "biber": {
-      "name": "Yeşil Biber (250g)",
-      "bim": 85,
-      "migros": 90
+    {
+      "id": "makarna",
+      "ad": "Makarna 500g",
+      "kategori": "Temel Gıda",
+      "birim": "500g",
+      "bim_urun": "Cardella Makarna 500g",
+      "bim_fiyat": 14.5,
+      "migros_urun": "Migros Makarna 500g",
+      "migros_fiyat": 16.5
     },
-    "nohut": {
-      "name": "Nohut (500g)",
-      "bim": 28,
-      "migros": 69
+    {
+      "id": "pirinc",
+      "ad": "Baldo Pirinç 1kg",
+      "kategori": "Temel Gıda",
+      "birim": "1kg",
+      "bim_urun": "Efsane Baldo Pirinç 1kg",
+      "bim_fiyat": 64.5,
+      "migros_urun": "Migros Baldo Pirinç 1kg",
+      "migros_fiyat": 72.9
+    },
+    {
+      "id": "bulgur",
+      "ad": "Pilavlık Bulgur 1kg",
+      "kategori": "Temel Gıda",
+      "birim": "1kg",
+      "bim_urun": "Saban Pilavlık Bulgur 1kg",
+      "bim_fiyat": 26.5,
+      "migros_urun": "Migros Pilavlık Bulgur 1kg",
+      "migros_fiyat": 31.5
+    },
+    {
+      "id": "mercimek",
+      "ad": "Kırmızı Mercimek 1kg",
+      "kategori": "Temel Gıda",
+      "birim": "1kg",
+      "bim_urun": "Saban Kırmızı Mercimek 1kg",
+      "bim_fiyat": 39.5,
+      "migros_urun": "Migros Kırmızı Mercimek 1kg",
+      "migros_fiyat": 44.95
+    },
+    {
+      "id": "nohut",
+      "ad": "Nohut 1kg",
+      "kategori": "Temel Gıda",
+      "birim": "1kg",
+      "bim_urun": "Saban Nohut 1kg",
+      "bim_fiyat": 52.0,
+      "migros_urun": "Migros Nohut 1kg",
+      "migros_fiyat": 59.9
+    },
+    {
+      "id": "kuru_fasulye",
+      "ad": "Kuru Fasulye 1kg",
+      "kategori": "Temel Gıda",
+      "birim": "1kg",
+      "bim_urun": "Saban Kuru Fasulye 1kg",
+      "bim_fiyat": 59.0,
+      "migros_urun": "Migros Kuru Fasulye 1kg",
+      "migros_fiyat": 66.5
+    },
+    {
+      "id": "salca",
+      "ad": "Domates Salçası 830g",
+      "kategori": "Temel Gıda",
+      "birim": "830g",
+      "bim_urun": "Yurdum Domates Salçası 830g",
+      "bim_fiyat": 39.5,
+      "migros_urun": "Migros Domates Salçası 830g",
+      "migros_fiyat": 45.0
+    },
+    {
+      "id": "siviyag",
+      "ad": "Ayçiçek Yağı 1L",
+      "kategori": "Temel Gıda",
+      "birim": "1L",
+      "bim_urun": "Sole Ayçiçek Yağı 1L",
+      "bim_fiyat": 69.5,
+      "migros_urun": "Migros Ayçiçek Yağı 1L",
+      "migros_fiyat": 74.95
+    },
+    {
+      "id": "un",
+      "ad": "Buğday Unu 2kg",
+      "kategori": "Temel Gıda",
+      "birim": "2kg",
+      "bim_urun": "Efsane Un 2kg",
+      "bim_fiyat": 36.5,
+      "migros_urun": "Migros Un 2kg",
+      "migros_fiyat": 41.9
+    },
+    {
+      "id": "seker",
+      "ad": "Toz Şeker 1kg",
+      "kategori": "Temel Gıda",
+      "birim": "1kg",
+      "bim_urun": "Efsane Toz Şeker 1kg",
+      "bim_fiyat": 39.5,
+      "migros_urun": "Migros Toz Şeker 1kg",
+      "migros_fiyat": 43.5
+    },
+    {
+      "id": "patates",
+      "ad": "Patates (1kg)",
+      "kategori": "Sebze & Meyve",
+      "birim": "1kg",
+      "bim_urun": "BİM Patates 1kg",
+      "bim_fiyat": 16.5,
+      "migros_urun": "Migros Patates 1kg",
+      "migros_fiyat": 19.95
+    },
+    {
+      "id": "sogan",
+      "ad": "Kuru Soğan (1kg)",
+      "kategori": "Sebze & Meyve",
+      "birim": "1kg",
+      "bim_urun": "BİM Kuru Soğan 1kg",
+      "bim_fiyat": 15.0,
+      "migros_urun": "Migros Kuru Soğan 1kg",
+      "migros_fiyat": 18.5
+    },
+    {
+      "id": "domates",
+      "ad": "Domates (1kg)",
+      "kategori": "Sebze & Meyve",
+      "birim": "1kg",
+      "bim_urun": "BİM Domates 1kg",
+      "bim_fiyat": 39.0,
+      "migros_urun": "Migros Domates 1kg",
+      "migros_fiyat": 46.9
+    },
+    {
+      "id": "biber",
+      "ad": "Yeşil Biber (500g)",
+      "kategori": "Sebze & Meyve",
+      "birim": "500g",
+      "bim_urun": "BİM Sivri Biber 500g",
+      "bim_fiyat": 29.0,
+      "migros_urun": "Migros Sivri Biber 500g",
+      "migros_fiyat": 34.95
+    },
+    {
+      "id": "cikolata_sutlu",
+      "ad": "Sütlü Kare Çikolata 60g",
+      "kategori": "Abur Cubur",
+      "birim": "60g",
+      "bim_urun": "Buono Sütlü Çikolata 60g",
+      "bim_fiyat": 24.5,
+      "migros_urun": "Ülker / Eti Sütlü Çikolata 60g",
+      "migros_fiyat": 32.5
+    },
+    {
+      "id": "gofret",
+      "ad": "Çikolatalı Gofret",
+      "kategori": "Abur Cubur",
+      "birim": "Adet",
+      "bim_urun": "Centro Çikolatalı Gofret",
+      "bim_fiyat": 7.5,
+      "migros_urun": "Ülker Çikolatalı Gofret",
+      "migros_fiyat": 11.0
+    },
+    {
+      "id": "cips_patates",
+      "ad": "Sade Patates Cipsi (Aile)",
+      "kategori": "Abur Cubur",
+      "birim": "125g",
+      "bim_urun": "Party / Patito Cips 135g",
+      "bim_fiyat": 29.5,
+      "migros_urun": "Lay's Klasik Aile Boy",
+      "migros_fiyat": 42.5
+    },
+    {
+      "id": "cips_misir",
+      "ad": "Acı / Peynirli Mısır Cipsi",
+      "kategori": "Abur Cubur",
+      "birim": "130g",
+      "bim_urun": "Party Mısır Cipsi 130g",
+      "bim_fiyat": 27.5,
+      "migros_urun": "Doritos Nacho / Taco",
+      "migros_fiyat": 42.5
+    },
+    {
+      "id": "biskuvi",
+      "ad": "Kremalı Bisküvi 3'lü",
+      "kategori": "Abur Cubur",
+      "birim": "3'lü",
+      "bim_urun": "Case / Biscolata Muadil 3'lü",
+      "bim_fiyat": 26.5,
+      "migros_urun": "Eti Negro / Tutku",
+      "migros_fiyat": 36.5
+    },
+    {
+      "id": "cekirdek",
+      "ad": "Tuzlu Ay Çekirdeği 250g",
+      "kategori": "Abur Cubur",
+      "birim": "250g",
+      "bim_urun": "Simbat Ay Çekirdeği 250g",
+      "bim_fiyat": 29.5,
+      "migros_urun": "Migros Ay Çekirdeği 250g",
+      "migros_fiyat": 34.5
+    },
+    {
+      "id": "jelibon",
+      "ad": "Yumuşak Şeker / Jelibon",
+      "kategori": "Abur Cubur",
+      "birim": "80g",
+      "bim_urun": "BİM Topi / Jelibon 80g",
+      "bim_fiyat": 19.5,
+      "migros_urun": "Haribo Altın Ayıcık 80g",
+      "migros_fiyat": 29.5
+    },
+    {
+      "id": "kola",
+      "ad": "Kola 1.5L",
+      "kategori": "İçecek",
+      "birim": "1.5L",
+      "bim_urun": "Le'Cola 1.5L",
+      "bim_fiyat": 26.5,
+      "migros_urun": "Coca-Cola 1.5L",
+      "migros_fiyat": 49.5
+    },
+    {
+      "id": "gazoz",
+      "ad": "Sade Gazoz 1.5L",
+      "kategori": "İçecek",
+      "birim": "1.5L",
+      "bim_urun": "Sırma / Le'Porty 1.5L",
+      "bim_fiyat": 24.5,
+      "migros_urun": "Sprite / Uludağ 1.5L",
+      "migros_fiyat": 45.0
+    },
+    {
+      "id": "maden_suyu",
+      "ad": "Maden Suyu (6'lı)",
+      "kategori": "İçecek",
+      "birim": "6x200ml",
+      "bim_urun": "Sırma / Beypazarı 6'lı",
+      "bim_fiyat": 34.5,
+      "migros_urun": "Migros / Beypazarı 6'lı",
+      "migros_fiyat": 39.5
+    },
+    {
+      "id": "soguk_cay",
+      "ad": "Soğuk Çay (Şeftali) 1L",
+      "kategori": "İçecek",
+      "birim": "1L",
+      "bim_urun": "Teatone Şeftali 1L",
+      "bim_fiyat": 21.5,
+      "migros_urun": "Lipton Ice Tea 1L",
+      "migros_fiyat": 37.5
+    },
+    {
+      "id": "kahve",
+      "ad": "3'ü 1 Arada Kahve (10'lu)",
+      "kategori": "İçecek",
+      "birim": "10'lu",
+      "bim_urun": "VIP 3'ü 1 Arada 10'lu",
+      "bim_fiyat": 39.5,
+      "migros_urun": "Nescafe 3'ü 1 Arada 10'lu",
+      "migros_fiyat": 54.5
+    },
+    {
+      "id": "su",
+      "ad": "Su 5L",
+      "kategori": "İçecek",
+      "birim": "5L",
+      "bim_urun": "Assu / Sırma 5L",
+      "bim_fiyat": 22.5,
+      "migros_urun": "Migros Su 5L",
+      "migros_fiyat": 26.5
     }
-  }
+  ]
 }
