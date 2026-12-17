@@ -14,8 +14,6 @@
       --muted: #f2d7e5;
       --accent: #ff6b9d;
       --accent2: #ffd166;
-      --bim: #e30613;
-      --migros: #ff7900;
       --green: #2ecc71;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
@@ -91,13 +89,8 @@
     .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid var(--card-border); }
 
     /* Filtreler & Arama */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .controls input, .controls select {
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .controls input {
       flex: 1;
       min-width: 180px;
       padding: 11px 14px;
@@ -122,7 +115,7 @@
     }
     .chip.active { background: var(--accent2); color: #2b122c; font-weight: 700; border-color: var(--accent2); }
 
-    /* Yemek Kartları */
+    /* Kartlar */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
@@ -137,6 +130,13 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent2);
+      background: rgba(255, 255, 255, 0.18);
     }
     .card-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
     .card h3 { font-size: 1.08rem; }
@@ -148,6 +148,7 @@
       white-space: nowrap;
     }
     .ing { font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
+    .tap-hint { font-size: 0.76rem; color: var(--accent2); font-weight: 600; margin-top: 4px; }
     .prices-row {
       display: flex;
       justify-content: space-between;
@@ -158,14 +159,9 @@
     }
     .bim-text { color: #ff8e96; font-weight: 700; }
     .migros-text { color: #ffc085; font-weight: 700; }
-    .winner {
-      font-size: 0.78rem;
-      color: #a8ffcb;
-      font-weight: 700;
-      text-align: center;
-    }
+    .winner { font-size: 0.78rem; color: #a8ffcb; font-weight: 700; text-align: center; }
 
-    /* Çark / Rastgele Öneri Modal */
+    /* Rastgele Öneri */
     .roulette-box {
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--accent2);
@@ -173,8 +169,53 @@
       padding: 18px;
       text-align: center;
       margin-bottom: 18px;
+      cursor: pointer;
     }
     .roulette-box h2 { color: var(--accent2); margin-bottom: 6px; }
+
+    /* Tarif Modal Penceresi */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 6, 22, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: linear-gradient(145deg, #4b1d4f, #2c1238);
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      border-radius: 22px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255,255,255,0.16);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .modal-content h2 { font-size: 1.45rem; color: var(--accent2); padding-right: 36px; margin-bottom: 6px; }
+    .modal-section { margin-top: 16px; }
+    .modal-section h4 { font-size: 1rem; color: #ff9bc0; margin-bottom: 8px; }
+    .modal-section ul, .modal-section ol { padding-left: 20px; line-height: 1.6; font-size: 0.94rem; color: #f8e8f1; }
+    .modal-section li { margin-bottom: 4px; }
 
     /* Gül efekti */
     .rose {
@@ -203,7 +244,7 @@
         <div class="entry-card" onclick="openSection('meals')">
           <span class="emoji">🍲</span>
           <h2>Yemek Yapacağım</h2>
-          <p>30 çeşit ev yemeği, tavuk, makarna, pratik öğün, kahvaltılık ve tatlı. Malzemeleri ve BİM/Migros tahmini maliyetini gör!</p>
+          <p>30 çeşit yemek! Üzerine tıklayıp malzemelerini, adım adım tarifini ve BİM/Migros maliyetini gör.</p>
         </div>
         <div class="entry-card" onclick="openSection('catalog')">
           <span class="emoji">🛒</span>
@@ -247,43 +288,200 @@
     </div>
   </div>
 
+  <!-- TARİF MODALI -->
+  <div id="recipeModal" class="modal-overlay hidden" onclick="closeRecipe(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeRecipe()">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
   <script>
     let catalog = [];
     let activeMealCat = "Tümü";
     let activeProdCat = "Tümü";
 
-    // 30 Çeşit Yemek Listesi (maliyetler fiyatlar.json içindeki emsal ürünlerden hesaplanır)
     const MEALS = [
-      { ad: "Tavuk Sote", kat: "Tavuk", items: ["tavuk_gogus", "domates", "biber", "sogan", "siviyag"], note: "500g göğüs, biber, domates, soğan" },
-      { ad: "Kremalı Makarna & Tavuk", kat: "Makarna", items: ["makarna", "tavuk_gogus", "sut", "tereyagi"], note: "Tavuklu, süt soslu doyurucu makarna" },
-      { ad: "Salçalı Makarna", kat: "Pratik", items: ["makarna", "salca", "siviyag"], note: "Öğrenci klasiği, 15 dk" },
-      { ad: "Ton Balıklı Makarna", kat: "Pratik", items: ["makarna", "ton_baligi", "siviyag"], note: "Yüksek protein, pişirme derdi az" },
-      { ad: "Kıymalı Makarna", kat: "Makarna", items: ["makarna", "kiyma", "salca", "sogan"], note: "Ev yapımı bolonez tadında" },
-      { ad: "Fırında Tavuk & Patates", kat: "Tavuk", items: ["tavuk_but", "patates", "siviyag", "salca"], note: "Soslu kalçalı but ve elma dilim patates" },
-      { ad: "Tavuklu Pilav", kat: "Tavuk", items: ["tavuk_gogus", "pirinc", "tereyagi"], note: "Tereyağlı tane tane pirinç pilavı üstü" },
-      { ad: "Nohutlu Pilav", kat: "Ev Yemeği", items: ["nohut", "pirinc", "tereyagi"], note: "Yanına ayranla efsane gider" },
-      { ad: "Kuru Fasulye", kat: "Ev Yemeği", items: ["kuru_fasulye", "salca", "sogan", "siviyag"], note: "Geleneksel Türk mutfağı klasiği" },
-      { ad: "Mercimek Çorbası", kat: "Ev Yemeği", items: ["mercimek", "patates", "sogan", "tereyagi"], note: "Süzme veya klasik sıcak çorba" },
-      { ad: "Bulgur Pilavı", kat: "Ev Yemeği", items: ["bulgur", "domates", "biber", "salca"], note: "Salçalı meyhane usulü bulgur" },
-      { ad: "Patates Oturtma (Kıymalı)", kat: "Et", items: ["kiyma", "patates", "salca", "sogan"], note: "Tencerede pratik sulu yemek" },
-      { ad: "Ev Yapımı Köfte & Patates", kat: "Et", items: ["kiyma", "patates", "sogan", "yumurta"], note: "Anne köftesi ve kızartma" },
-      { ad: "Kıymalı Yumurta", kat: "Pratik", items: ["kiyma", "yumurta", "biber", "tereyagi"], note: "10 dakikada protein deposu" },
-      { ad: "Menemen", kat: "Kahvaltılık", items: ["yumurta", "domates", "biber", "tereyagi"], note: "Soğanlı ya da soğansız klasik" },
-      { ad: "Sucuklu Yumurta", kat: "Kahvaltılık", items: ["sucuk", "yumurta", "tereyagi"], note: "Pazar kahvaltısının kralı" },
-      { ad: "Kaşarlı Sucuklu Tost", kat: "Kahvaltılık", items: ["sucuk", "kasar", "tereyagi"], note: "Pratik ve kurtarıcı öğün" },
-      { ad: "Beyaz Peynirli Omlet", kat: "Kahvaltılık", items: ["yumurta", "beyaz_peynir", "tereyagi"], note: "Hızlı ve hafif kahvaltı" },
-      { ad: "Patates Kızartması & Yoğurt", kat: "Pratik", items: ["patates", "siviyag", "yogurt"], note: "Sarımsaklı yoğurt ile harika" },
-      { ad: "Patates Salatası", kat: "Pratik", items: ["patates", "sogan", "yumurta", "siviyag"], note: "Limonlu, doyurucu soğuk öğün" },
-      { ad: "Yayla Çorbası", kat: "Ev Yemeği", items: ["yogurt", "pirinc", "yumurta", "un"], note: "Naneli, ferahlatıcı çorba" },
-      { ad: "Yoğurtlu Makarna", kat: "Pratik", items: ["makarna", "yogurt", "tereyagi"], note: "Üzerine kırmızı biberli tereyağı" },
-      { ad: "Fırın Makarna", kat: "Makarna", items: ["makarna", "sut", "kasar", "tereyagi"], note: "Beşamel soslu, üstü kızarmış" },
-      { ad: "Ton Balıklı Salata / Bowl", kat: "Pratik", items: ["ton_baligi", "domates", "biber", "sogan"], note: "Fit ve uğraştırmayan akşam yemeği" },
-      { ad: "Peynirli Gözleme (Tavada)", kat: "Kahvaltılık", items: ["un", "beyaz_peynir", "tereyagi"], note: "Evde hamur açıp tavada pişir" },
-      { ad: "Patates Köftesi", kat: "Pratik", items: ["patates", "yumurta", "kasar", "un"], note: "Dışı çıtır, içi yumuşak" },
-      { ad: "Tavuk Çorbası", kat: "Tavuk", items: ["tavuk_gogus", "un", "yogurt", "yumurta"], note: "Şifa deposu terbiyeli çorba" },
-      { ad: "Sütlaç", kat: "Tatlı", items: ["sut", "pirinc", "seker"], note: "Fırında veya tencerede klasik tatlı" },
-      { ad: "Krep (Kahvaltılık / Tatlı)", kat: "Tatlı", items: ["un", "sut", "yumurta", "cikolata_sutlu"], note: "İster peynirli ister çikolatalı" },
-      { ad: "Bisküvili Pasta / Puding", kat: "Tatlı", items: ["sut", "seker", "un", "cikolata_sutlu", "biskuvi"], note: "Pişir, diz, soğut; en sevilen pratik tatlı" }
+      {
+        ad: "Tavuk Sote", kat: "Tavuk", items: ["tavuk_gogus", "domates", "biber", "sogan", "siviyag"],
+        note: "500g göğüs, biber, domates, soğan",
+        malzemeler: ["500g tavuk göğsü (kuşbaşı doğranmış)", "1 adet kuru soğan", "2 adet yeşil biber", "2 adet domates", "2-3 yemek kaşığı sıvı yağ", "Tuz, karabiber, pul biber, kekik"],
+        tarif: ["Tavukları kızgın tavada yağ ile suyunu salıp çekene kadar yüksek ateşte sotele.", "Doğranmış soğan ve biberleri ekleyip 4-5 dakika yumuşayana kadar kavur.", "Küp doğranmış domatesleri ve baharatları ekle, kapağı kapatıp kısık ateşte 10 dakika pişir."]
+      },
+      {
+        ad: "Kremalı Makarna & Tavuk", kat: "Makarna", items: ["makarna", "tavuk_gogus", "sut", "tereyagi"],
+        note: "Tavuklu, süt soslu doyurucu makarna",
+        malzemeler: ["Yarım paket makarna", "300g tavuk göğsü", "1.5 su bardağı süt", "1 yemek kaşığı tereyağı", "1 tatlı kaşığı un", "Tuz, karabiber"],
+        tarif: ["Makarnayı tuzlu suda haşlayıp süz.", "Tavukları tereyağında kızart, ardından unu ekleyip 1 dakika kokusu çıkana kadar kavur.", "Sütü yavaşça ekleyip koyulaşana kadar karıştır, tuz ve karabiber at.", "Haşlanan makarnayı sosla buluşturup 2 dakika harmanla."]
+      },
+      {
+        ad: "Salçalı Makarna", kat: "Pratik", items: ["makarna", "salca", "siviyag"],
+        note: "Öğrenci klasiği, 15 dk",
+        malzemeler: ["Yarım paket makarna", "1.5 yemek kaşığı domates salçası", "3 yemek kaşığı sıvı yağ", "1 çay bardağı makarna haşlama suyu", "Tuz, nane veya pul biber"],
+        tarif: ["Makarnayı tuzlu kaynar suda yumuşayana kadar haşla, suyundan 1 çay bardağı ayırıp süz.", "Tencereye sıvı yağ ve salçayı alıp kokusu çıkana kadar kavur.", "Ayırdığın suyu ve baharatları ekleyip sos kıvamına getir.", "Makarnayı ekleyip iyice karıştır."]
+      },
+      {
+        ad: "Ton Balıklı Makarna", kat: "Pratik", items: ["makarna", "ton_baligi", "siviyag"],
+        note: "Yüksek protein, pişirme derdi az",
+        malzemeler: ["Yarım paket makarna", "1 kutu ton balığı (160g)", "1 yemek kaşığı sıvı yağ", "Tuz, karabiber (isteğe bağlı limon/mısır)"],
+        tarif: ["Makarnayı tuzlu suda haşlayıp süz.", "Ton balığının yağını hafif süzüp makarnanın üzerine ekle.", "Karabiber ve birkaç damla limon sıkarak karıştırıp servis et."]
+      },
+      {
+        ad: "Kıymalı Makarna", kat: "Makarna", items: ["makarna", "kiyma", "salca", "sogan"],
+        note: "Ev yapımı bolonez tadında",
+        malzemeler: ["Yarım paket makarna", "200g dana kıyma", "1 adet küçük soğan", "1 yemek kaşığı salça", "2 yemek kaşığı sıvı yağ", "Tuz, karabiber, kimyon"],
+        tarif: ["Soğanı ince doğrayıp yağda pembeleştir.", "Kıymayı ekleyip suyunu çekene kadar kavur.", "Salça ve baharatları ekleyip yarım çay bardağı su ile 5 dakika pişir.", "Haşlanmış makarna ile karıştırarak servis et."]
+      },
+      {
+        ad: "Fırında Tavuk & Patates", kat: "Tavuk", items: ["tavuk_but", "patates", "siviyag", "salca"],
+        note: "Soslu kalçalı but ve elma dilim patates",
+        malzemeler: ["3-4 adet tavuk kalçalı but", "3 adet orta boy patates", "1 yemek kaşığı salça", "3 yemek kaşığı sıvı yağ", "Tuz, kekik, pul biber, sarımsak"],
+        tarif: ["Patatesleri elma dilim doğra; salça, yağ ve baharatları bir kapta sos yap.", "Tavuk ve patatesleri sosa iyice bulayıp tepsiye diz.", "Önceden ısıtılmış 200°C fırında üzeri kızarana kadar 40-45 dakika pişir."]
+      },
+      {
+        ad: "Tavuklu Pilav", kat: "Tavuk", items: ["tavuk_gogus", "pirinc", "tereyagi"],
+        note: "Tereyağlı tane tane pirinç pilavı üstü",
+        malzemeler: ["1 su bardağı baldo pirinç", "1.5 su bardağı sıcak su (veya tavuk suyu)", "1 yemek kaşığı tereyağı", "250g haşlanmış tavuk göğsü", "Tuz, karabiber"],
+        tarif: ["Tavuğu tuzlu suda haşlayıp didikle, suyunu pilav için ayır.", "Yıkanıp süzülmüş pirinci tereyağında 3-4 dakika kavur.", "Sıcak tavuk suyunu ve tuzu ekleyip kısık ateşte suyunu çekene kadar pişir.", "10 dakika demlendirip didiklenmiş tavukla servis et."]
+      },
+      {
+        ad: "Nohutlu Pilav", kat: "Ev Yemeği", items: ["nohut", "pirinc", "tereyagi"],
+        note: "Yanına ayranla efsane gider",
+        malzemeler: ["1 su bardağı pirinç", "1 su bardağı haşlanmış nohut", "1 yemek kaşığı tereyağı", "1.5 su bardağı sıcak su", "Tuz, karabiber"],
+        tarif: ["Pirinçleri ılık suda 15 dk bekletip süz.", "Tereyağında pirinçleri 3 dakika kavur, haşlanmış nohutu ekle.", "Sıcak su ve tuzu ilave edip kapağı kapalı kısık ateşte pişir.", "Demlendikten sonra karabiberle servis et."]
+      },
+      {
+        ad: "Kuru Fasulye", kat: "Ev Yemeği", items: ["kuru_fasulye", "salca", "sogan", "siviyag"],
+        note: "Geleneksel Türk mutfağı klasiği",
+        malzemeler: ["2 su bardağı kuru fasulye (geceden ıslatılmış)", "1 adet kuru soğan", "1.5 yemek kaşığı domates salçası", "3 yemek kaşığı sıvı yağ", "Tuz, pul biber, sıcak su"],
+        tarif: ["Islatılmış fasulyeleri yumuşamaya başlayana kadar haşlayıp süz.", "Tencerede soğanı yağda kavur, salçayı ve baharatları ekle.", "Fasulyeleri ve üzerini geçecek kadar sıcak suyu koyup kısık ateşte lokum gibi olana kadar pişir."]
+      },
+      {
+        ad: "Mercimek Çorbası", kat: "Ev Yemeği", items: ["mercimek", "patates", "sogan", "tereyagi"],
+        note: "Süzme veya klasik sıcak çorba",
+        malzemeler: ["1 su bardağı kırmızı mercimek", "1 adet küçük patates", "1 adet küçük soğan", "1 yemek kaşığı tereyağı", "5-6 su bardağı su", "Tuz, kimyon, nane"],
+        tarif: ["Doğranmış soğan ve patatesi tereyağında hafif çevir.", "Yıkanmış mercimeği ve suyu ekleyip sebzeler yumuşayana kadar kaynat.", "Blenderdan geçirip pürüzsüz yap, tuz ve kimyon ekle. Üzerine naneli yağ gezdirebilirsin."]
+      },
+      {
+        ad: "Bulgur Pilavı", kat: "Ev Yemeği", items: ["bulgur", "domates", "biber", "salca"],
+        note: "Salçalı meyhane usulü bulgur",
+        malzemeler: ["1 su bardağı pilavlık bulgur", "1 adet domates", "2 adet yeşil biber", "1 yemek kaşığı salça", "2 yemek kaşığı sıvı yağ", "2 su bardağı sıcak su, tuz"],
+        tarif: ["Doğranmış biberleri yağda sotele, salçayı ekleyip kavur.", "Rende veya küp doğranmış domatesleri ekleyip 2 dakika pişir.", "Bulguru ekleyip karıştır, sıcak su ve tuz ilave edip suyunu çekene kadar pişir."]
+      },
+      {
+        ad: "Patates Oturtma (Kıymalı)", kat: "Et", items: ["kiyma", "patates", "salca", "sogan"],
+        note: "Tencerede pratik sulu yemek",
+        malzemeler: ["3 adet patates", "200g kıyma", "1 adet soğan", "1 yemek kaşığı salça", "3 yemek kaşığı sıvı yağ", "Tuz, karabiber, 1.5 su bardağı sıcak su"],
+        tarif: ["Patatesleri yuvarlak dilimleyip tencereye diz (veya hafif kızart).", "Ayrı tavada soğan, kıyma, salça ve baharatları kavurup patateslerin üzerine yay.", "Sıcak suyu gezdirip kapağı kapalı patatesler yumuşayana kadar 20-25 dk pişir."]
+      },
+      {
+        ad: "Ev Yapımı Köfte & Patates", kat: "Et", items: ["kiyma", "patates", "sogan", "yumurta"],
+        note: "Anne köftesi ve kızartma",
+        malzemeler: ["300g dana kıyma", "1 adet rendelenmiş soğan", "1 adet yumurta", "2-3 yemek kaşığı bayat ekmek içi/galeta", "2 adet patates", "Tuz, kimyon, karabiber"],
+        tarif: ["Kıyma, soğan, yumurta, ekmek içi ve baharatları 5 dakika iyice yoğurup şekil ver.", "Patatesleri dilimleyip kızgın yağda kızart.", "Köfteleri az yağlı tavada önlü arkalı kızartıp sıcak servis et."]
+      },
+      {
+        ad: "Kıymalı Yumurta", kat: "Pratik", items: ["kiyma", "yumurta", "biber", "tereyagi"],
+        note: "10 dakikada protein deposu",
+        malzemeler: ["150g kıyma", "2-3 adet yumurta", "1 adet yeşil biber", "1 yemek kaşığı tereyağı", "Tuz, pul biber, karabiber"],
+        tarif: ["Tereyağında biberi ve kıymayı suyunu çekene kadar kavur.", "Baharatları ekle, yumurtaları üzerine kır.", "İster bütün ister karıştırarak dilediğin kıvamda pişir."]
+      },
+      {
+        ad: "Menemen", kat: "Kahvaltılık", items: ["yumurta", "domates", "biber", "tereyagi"],
+        note: "Soğanlı ya da soğansız klasik",
+        malzemeler: ["3 adet domates (kabuğu soyulmuş, küp doğranmış)", "2 adet yeşil biber", "2-3 adet yumurta", "1 yemek kaşığı tereyağı", "Tuz, karabiber, pul biber"],
+        tarif: ["Biberleri tereyağında hafif yumuşat (soğanlı yapacaksan önce soğanı kavur).", "Domatesleri ekleyip suyunu biraz çekene kadar pişir.", "Tuz ve baharatları at, yumurtaları kırıp hafif karıştırarak pişir."]
+      },
+      {
+        ad: "Sucuklu Yumurta", kat: "Kahvaltılık", items: ["sucuk", "yumurta", "tereyagi"],
+        note: "Pazar kahvaltısının kralı",
+        malzemeler: ["8-10 dilim dana sucuk", "2 adet yumurta", "1 tatlı kaşığı tereyağı", "Pul biber, tuz"],
+        tarif: ["Tereyağını tavada eritip sucukları önlü arkalı hafif kızart.", "Yumurtaları kır, sarılarını patlatmadan beyazları pişene kadar ocakta tut.", "Pul biber serpip ekmekle servis et."]
+      },
+      {
+        ad: "Kaşarlı Sucuklu Tost", kat: "Kahvaltılık", items: ["sucuk", "kasar", "tereyagi"],
+        note: "Pratik ve kurtarıcı öğün",
+        malzemeler: ["2 dilim ekmek", "4-5 dilim sucuk", "2 dilim kaşar peyniri", "Tereyağı (dışına sürmek için)"],
+        tarif: ["Sucukları ince dilimleyip ekmeğin arasına kaşarla birlikte yerleştir.", "Tost makinesinde (veya tavada bastırarak) kaşar eriyene kadar pişir.", "Dışına sıcakken hafif tereyağı sür."]
+      },
+      {
+        ad: "Beyaz Peynirli Omlet", kat: "Kahvaltılık", items: ["yumurta", "beyaz_peynir", "tereyagi"],
+        note: "Hızlı ve hafif kahvaltı",
+        malzemeler: ["2-3 adet yumurta", "1 dilim beyaz peynir (ezilmiş)", "1 tatlı kaşığı tereyağı", "İsteğe bağlı maydanoz, pul biber"],
+        tarif: ["Yumurtaları bir kasede çırp, ezilmiş peyniri ekleyip karıştır.", "Tereyağını tavada eritip karışımı dök.", "Kısık ateşte altı kızarınca ikiye katlayıp 1 dakika daha pişir."]
+      },
+      {
+        ad: "Patates Kızartması & Yoğurt", kat: "Pratik", items: ["patates", "siviyag", "yogurt"],
+        note: "Sarımsaklı yoğurt ile harika",
+        malzemeler: ["2-3 adet patates", "Kızartmak için sıvı yağ", "3 yemek kaşığı yoğurt", "Tuz, pul biber, isteğe bağlı 1 diş sarımsak"],
+        tarif: ["Patatesleri ince çubuk şeklinde doğrayıp kurulayıp kızgın yağda altın sarısı olana kadar kızart.", "Yoğurdu tuz (ve istersen ezilmiş sarımsak) ile çırp.", "Sıcak patateslerin üzerine veya yanına yoğurt ve pul biberle servis et."]
+      },
+      {
+        ad: "Patates Salatası", kat: "Pratik", items: ["patates", "sogan", "yumurta", "siviyag"],
+        note: "Limonlu, doyurucu soğuk öğün",
+        malzemeler: ["3 adet haşlanmış patates", "2 adet haşlanmış yumurta", "1 adet küçük soğan", "2 yemek kaşığı sıvı yağ", "Tuz, sumak/pul biber, limon suyu"],
+        tarif: ["Haşlanmış patates ve yumurtaları küp küp doğra.", "İnce doğranmış soğan, sıvı yağ, limon ve baharatları ekleyip ezmeden harmanla."]
+      },
+      {
+        ad: "Yayla Çorbası", kat: "Ev Yemeği", items: ["yogurt", "pirinc", "yumurta", "un"],
+        note: "Naneli, ferahlatıcı çorba",
+        malzemeler: ["1 su bardağı yoğurt", "1 yemek kaşığı un", "1 adet yumurta sarısı", "Yarım çay bardağı pirinç", "5 su bardağı su", "1 yemek kaşığı tereyağı, kuru nane, tuz"],
+        tarif: ["Pirinci su ile yumuşayana kadar haşla.", "Yoğurt, un ve yumurta sarısını çırp; çorbanın sıcak suyundan biraz ekleyip ılıtarak tencereye dök.", "Kaynayana kadar sürekli karıştır, altını kapatıp tuz ve tereyağında yakılmış nane ekle."]
+      },
+      {
+        ad: "Yoğurtlu Makarna", kat: "Pratik", items: ["makarna", "yogurt", "tereyagi"],
+        note: "Üzerine kırmızı biberli tereyağı",
+        malzemeler: ["Yarım paket makarna", "4-5 yemek kaşığı yoğurt", "1 yemek kaşığı tereyağı", "Tuz, pul biber (isteğe bağlı sarımsak)"],
+        tarif: ["Makarnayı haşlayıp süz, biraz ılımasını bekle.", "Çırpılmış yoğurtla karıştır.", "Üzerine tereyağında kızdırdığın pul biberi gezdirip servis et."]
+      },
+      {
+        ad: "Fırın Makarna", kat: "Makarna", items: ["makarna", "sut", "kasar", "tereyagi"],
+        note: "Beşamel soslu, üstü kızarmış",
+        malzemeler: ["Yarım paket makarna", "2 su bardağı süt", "1.5 yemek kaşığı un", "1 yemek kaşığı tereyağı", "1 kase rendelenmiş kaşar", "Tuz, karabiber"],
+        tarif: ["Tereyağında unu kavur, sütü yavaşça ekleyip beşamel sos yap.", "Haşlanmış makarnayı sosla karıştırıp borcama dök.", "Üzerine kaşar peyniri serpip 190°C fırında üzeri kızarana kadar pişir."]
+      },
+      {
+        ad: "Ton Balıklı Salata / Bowl", kat: "Pratik", items: ["ton_baligi", "domates", "biber", "sogan"],
+        note: "Fit ve uğraştırmayan akşam yemeği",
+        malzemeler: ["1 kutu ton balığı", "2 adet domates", "1 adet yeşil biber", "Yarım küçük soğan", "Limon suyu, tuz, zeytinyağı/sıvı yağ"],
+        tarif: ["Domates, biber ve soğanı doğrayıp geniş bir kaseye al.", "Süzülmüş ton balığını ekle.", "Tuz, limon ve az yağ gezdirip hemen tüket."]
+      },
+      {
+        ad: "Peynirli Gözleme (Tavada)", kat: "Kahvaltılık", items: ["un", "beyaz_peynir", "tereyagi"],
+        note: "Evde hamur açıp tavada pişir",
+        malzemeler: ["2 su bardağı un", "Yarım su bardağı+ biraz ılık su", "1 çay kaşığı tuz", "1 kase beyaz peynir", "Tereyağı (pişince sürmek için)"],
+        tarif: ["Un, su ve tuzu yoğurup yumuşak bir hamur yap, bezelere ayır.", "İnce açıp yarısına peynir koy, diğer yarısını kapat.", "Yağsız tavada önlü arkalı pişirip sıcakken tereyağı sür."]
+      },
+      {
+        ad: "Patates Köftesi", kat: "Pratik", items: ["patates", "yumurta", "kasar", "un"],
+        note: "Dışı çıtır, içi yumuşak",
+        malzemeler: ["3 adet haşlanmış patates", "1 adet yumurta", "Yarım çay bardağı rendelenmiş kaşar", "2 yemek kaşığı un", "Tuz, karabiber, pul biber"],
+        tarif: ["Haşlanmış patatesleri ezip diğer tüm malzemelerle yoğur.", "Küçük köfte şekilleri ver.", "Az yağlı tavada her iki yüzü kızarana kadar pişir."]
+      },
+      {
+        ad: "Tavuk Çorbası", kat: "Tavuk", items: ["tavuk_gogus", "un", "yogurt", "yumurta"],
+        note: "Şifa deposu terbiyeli çorba",
+        malzemeler: ["200g haşlanmış didiklenmiş tavuk", "4-5 su bardağı tavuk suyu", "2 yemek kaşığı un", "3 yemek kaşığı yoğurt", "1 yumurta sarısı", "Tuz, karabiber, nane"],
+        tarif: ["Tavuk suyunu kaynat, didiklenmiş tavukları ekle.", "Ayrı kasede un, yoğurt ve yumurta sarısını çırp, sıcak suyla ılıtıp tencereye yavaşça ekle.", "Koyulaşana kadar karıştırarak pişir, tuz ve karabiberle servis et."]
+      },
+      {
+        ad: "Sütlaç", kat: "Tatlı", items: ["sut", "pirinc", "seker"],
+        note: "Fırında veya tencerede klasik tatlı",
+        malzemeler: ["1 litre süt", "Yarım su bardağı pirinç", "1 su bardağı toz şeker", "2 su bardağı su (pirinci haşlamak için)", "Tarçın (üzeri için)"],
+        tarif: ["Pirinci 2 bardak suyla suyunu çekene kadar haşla.", "Sütü ekleyip ara ara karıştırarak 15-20 dakika kaynat.", "Şekeri ekleyip 5 dakika daha kaynat, kaselere paylaştırıp soğuyunca tarçın serp."]
+      },
+      {
+        ad: "Krep (Kahvaltılık / Tatlı)", kat: "Tatlı", items: ["un", "sut", "yumurta", "cikolata_sutlu"],
+        note: "İster peynirli ister çikolatalı",
+        malzemeler: ["1 su bardağı süt", "1 su bardağı un", "1 adet yumurta", "1 çimdik tuz", "Sürmelik/eritilmiş çikolata (isteğe bağlı)"],
+        tarif: ["Süt, yumurta, un ve tuzu pürüzsüz olana kadar çırp.", "Hafif yağlanmış sıcak tavaya 1 kepçe döküp yay.", "Önlü arkalı pişirip içine çikolata veya peynir sürerek sar."]
+      },
+      {
+        ad: "Bisküvili Pasta / Puding", kat: "Tatlı", items: ["sut", "seker", "un", "cikolata_sutlu", "biskuvi"],
+        note: "Pişir, diz, soğut; en sevilen pratik tatlı",
+        malzemeler: ["3 su bardağı süt", "Yarım su bardağı şeker", "2 yemek kaşığı un", "1 paket sütlü/bitter çikolata (60g)", "1 paket petibör/kremalı bisküvi"],
+        tarif: ["Süt, şeker ve unu tencerede koyulaşana kadar karıştırarak pişir.", "Altını kapatıp çikolatayı ekle ve eriyene kadar karıştır.", "Borcama bir sıra bisküvi, bir sıra sıcak puding dizip buzdolabında 2 saat soğut."]
+      }
     ];
 
     function fmt(n) {
@@ -309,12 +507,41 @@
       let bim = 0, migros = 0;
       meal.items.forEach(id => {
         if (pMap[id]) {
-          // 1 paket yerine ortalama porsiyon payı (0.35 çarpanı) ile yaklaşık öğün maliyeti
           bim += pMap[id].bim_fiyat * 0.35;
           migros += pMap[id].migros_fiyat * 0.35;
         }
       });
       return { bim, migros };
+    }
+
+    function openRecipe(idx) {
+      const m = MEALS[idx];
+      const cost = calcMealCost(m);
+      const malzHtml = m.malzemeler.map(x => `<li>${x}</li>`).join("");
+      const tarifHtml = m.tarif.map(x => `<li>${x}</li>`).join("");
+      document.getElementById("modalBody").innerHTML = `
+        <h2>${m.ad}</h2>
+        <span class="tag">${m.kat}</span>
+        <div class="prices-row" style="margin-top:12px;">
+          <span class="bim-text">BİM: ~${fmt(cost.bim)}</span>
+          <span class="migros-text">Migros: ~${fmt(cost.migros)}</span>
+        </div>
+        <div class="modal-section">
+          <h4>🛒 Malzemeler</h4>
+          <ul>${malzHtml}</ul>
+        </div>
+        <div class="modal-section">
+          <h4>👨‍🍳 Yapılışı</h4>
+          <ol>${tarifHtml}</ol>
+        </div>
+      `;
+      document.getElementById("recipeModal").classList.remove("hidden");
+    }
+
+    function closeRecipe(e) {
+      if (!e || e.target.id === "recipeModal") {
+        document.getElementById("recipeModal").classList.add("hidden");
+      }
     }
 
     function renderChips(containerId, list, activeVal, onSelect) {
@@ -334,20 +561,20 @@
       renderChips("mealChips", MEALS.map(x => x.kat), activeMealCat, c => { activeMealCat = c; renderMeals(); });
       const grid = document.getElementById("mealsGrid");
       grid.innerHTML = "";
-      const filtered = MEALS.filter(m =>
-        (activeMealCat === "Tümü" || m.kat === activeMealCat) &&
-        (m.ad.toLowerCase().includes(q) || m.note.toLowerCase().includes(q))
-      );
-      filtered.forEach(m => {
+      MEALS.forEach((m, idx) => {
+        if (activeMealCat !== "Tümü" && m.kat !== activeMealCat) return;
+        if (!m.ad.toLowerCase().includes(q) && !m.note.toLowerCase().includes(q)) return;
         const cost = calcMealCost(m);
         const diff = Math.abs(cost.migros - cost.bim);
         const win = cost.bim <= cost.migros ? `BİM ~${fmt(diff)} daha ucuz` : `Migros ~${fmt(diff)} daha ucuz`;
         const div = document.createElement("div");
-        div.className = "card";
+        div.className = "card clickable";
+        div.onclick = () => openRecipe(idx);
         div.innerHTML = `
           <div>
             <div class="card-top"><h3>${m.ad}</h3><span class="tag">${m.kat}</span></div>
             <p class="ing" style="margin-top:6px;">${m.note}</p>
+            <div class="tap-hint">📖 İçerik ve tarifi gör</div>
           </div>
           <div>
             <div class="prices-row">
@@ -362,11 +589,13 @@
     }
 
     function pickRandomMeal() {
-      const m = MEALS[Math.floor(Math.random() * MEALS.length)];
+      const idx = Math.floor(Math.random() * MEALS.length);
+      const m = MEALS[idx];
       const cost = calcMealCost(m);
       const box = document.getElementById("rouletteResult");
       box.classList.remove("hidden");
-      box.innerHTML = `<h2>🎉 Bugünün Önerisi: ${m.ad}</h2><p>${m.note}</p><p style="margin-top:6px; font-weight:700;">BİM: ~${fmt(cost.bim)} | Migros: ~${fmt(cost.migros)}</p>`;
+      box.onclick = () => openRecipe(idx);
+      box.innerHTML = `<h2>🎉 Bugünün Önerisi: ${m.ad}</h2><p>${m.note}</p><p style="margin-top:6px; font-weight:700;">BİM: ~${fmt(cost.bim)} | Migros: ~${fmt(cost.migros)}</p><div class="tap-hint" style="margin-top:6px;">📖 Tarifi görmek için tıkla</div>`;
     }
 
     function renderCatalog() {
@@ -419,7 +648,6 @@
       }
     }
 
-    // Ekrana tıklayınca minik güller saçılma efekti
     document.addEventListener("click", (e) => {
       for (let i = 0; i < 6; i++) {
         const r = document.createElement("span");
